@@ -1,0 +1,32 @@
+<p>Show, close or detach a workspace panel. Use <code>NwDockWidget</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/DockWidget.webp" alt="Dock panel in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Dock panel</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Review workspace&quot;&gt;
+    &lt;h3&gt;Review workspace&lt;/h3&gt;
+    &lt;NwDockWidget Name=&quot;reviewDock&quot; id=&quot;review-dock&quot; WindowTitle=&quot;Review notes&quot; Children=&quot;fields&quot;
+                  AllowedAreas=&quot;@(NwDockAreas.Left | NwDockAreas.Right)&quot; Closable=&quot;@(!locked)&quot; Floatable=&quot;@(!locked)&quot;
+                  TopLevelChanged=&quot;OnFloating&quot; VisibilityChanged=&quot;OnVisibility&quot; @ref=&quot;dock&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;dock-show&quot; @onclick=&quot;Show&quot;&gt;Show notes&lt;/button&gt;
+            &lt;button id=&quot;dock-lock&quot; @onclick=&quot;Toggle&quot;&gt;@(locked?&quot;Unlock panel&quot;:&quot;Lock panel&quot;)&lt;/button&gt;
+            &lt;button id=&quot;dock-read&quot; @onclick=&quot;Inspect&quot;&gt;Read panel state&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;dock-level&quot;&gt;@level&lt;/output&gt; &lt;output id=&quot;dock-visibility&quot;&gt;@visibility&lt;/output&gt; &lt;output id=&quot;dock-state&quot;&gt;@snapshot&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwDockWidget? dock;
+    private bool locked;
+    private string level=&quot;&quot;,visibility=&quot;&quot;,snapshot=&quot;&quot;;
+    private readonly NwNode[] fields=[new(NwKind.LineEdit,&quot;reviewNote&quot;) { Options=new NwOptions { [&quot;accessibleName&quot;]=&quot;Review note&quot;,[&quot;placeholderText&quot;]=&quot;Review note&quot; } }];
+    private void Toggle()=&gt;locked=!locked;
+    private void OnFloating(bool floating)=&gt;level=floating?&quot;Floating&quot;:&quot;Attached&quot;;
+    private void OnVisibility(bool visible)=&gt;visibility=visible?&quot;Visible&quot;:&quot;Hidden&quot;;
+    private Task Show()=&gt;dock!.SetVisibleAsync(true).AsTask();
+    private async Task Inspect()
+    {
+        var state=await dock!.ReadDockStateAsync();
+        snapshot=$&quot;{state.Title} &#183; {state.AllowedAreas} &#183; {(state.Visible?&quot;Visible&quot;:&quot;Hidden&quot;)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AllowedAreas</th><td><code>NwDockAreas?</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Closable</th><td><code>bool?</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">DockLocation</th><td><code>NwDockLocation?</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Floatable</th><td><code>bool?</code></td></tr><tr><th scope="row">Floating</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Movable</th><td><code>bool?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr><tr><th scope="row">WindowTitle</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">TopLevelChanged</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">VisibilityChanged</th><td><code>EventCallback&lt;bool&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CloseAsync</th><td><code>ValueTask CloseAsync()</code></td></tr><tr><th scope="row">ReadDockStateAsync</th><td><code>ValueTask&lt;NwDockState&gt; ReadDockStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetFloatingAsync</th><td><code>ValueTask SetFloatingAsync(bool floating)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

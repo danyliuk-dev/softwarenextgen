@@ -1,0 +1,40 @@
+<p>Scroll a panel of child widgets. Use <code>NwScrollArea</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/ScrollArea.webp" alt="Scroll area in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Scroll area</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Print sheet example&quot;&gt;
+    &lt;h3&gt;Print sheet&lt;/h3&gt;
+    &lt;NwScrollArea Name=&quot;printViewport&quot; id=&quot;print-viewport&quot; aria-label=&quot;Print sheet&quot; Children=&quot;sheet&quot; Options=&quot;limits&quot;
+                  WidgetResizable=&quot;resizable&quot; HorizontalScrollBarPolicy=&quot;policy&quot; VerticalScrollBarPolicy=&quot;policy&quot; @ref=&quot;area&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;sheet-end&quot; @onclick=&quot;Reveal&quot;&gt;Show final note&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;sheet-origin&quot; @onclick=&quot;Origin&quot;&gt;Back to origin&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;sheet-fit&quot; type=&quot;checkbox&quot; @bind=&quot;resizable&quot; /&gt; Resize content to viewport&lt;/label&gt;
+            &lt;label&gt;&lt;input id=&quot;sheet-hide&quot; type=&quot;checkbox&quot; @bind=&quot;HideBars&quot; /&gt; Hide scrollbars&lt;/label&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;sheet-read&quot; @onclick=&quot;Inspect&quot;&gt;Read position&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;sheet-position&quot;&gt;@position&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwScrollArea? area;
+    private bool resizable;
+    private string position=&quot;&quot;;
+    private NwScrollBarPolicy policy;
+    private bool HideBars { get=&gt;policy==NwScrollBarPolicy.Hidden;set=&gt;policy=value?NwScrollBarPolicy.Hidden:NwScrollBarPolicy.Auto; }
+    private readonly NwOptions limits=new() { [&quot;minimumHeight&quot;]=&quot;140&quot;,[&quot;maximumHeight&quot;]=&quot;140&quot;,[&quot;maximumWidth&quot;]=&quot;300&quot; };
+    private readonly NwNode[] sheet=[
+        new(NwKind.Widget,&quot;printSheet&quot;){ Children=[
+            new(NwKind.Label,&quot;sheetTitle&quot;){Text=&quot;Production sheet&quot;},
+            new(NwKind.VerticalSpacer,&quot;pageGap&quot;){FixedSpacerHeight=190},
+            new(NwKind.HBoxLayout,&quot;sheetFooter&quot;){ Children=[
+                new(NwKind.HorizontalSpacer,&quot;columnGap&quot;){FixedSpacerWidth=380},
+                new(NwKind.LineEdit,&quot;sheetNote&quot;){Value=&quot;Proof approved&quot;,Options=new NwOptions { [&quot;accessibleName&quot;]=&quot;Final note&quot; } } ] } ] }];
+    private Task Reveal()=&gt;area!.EnsureWidgetVisibleAsync(&quot;sheetNote&quot;,12,12).AsTask();
+    private Task Origin()=&gt;area!.ScrollToAsync(0,0).AsTask();
+    private async Task Inspect()
+    {
+        var s=await area!.ReadScrollStateAsync();
+        position=$&quot;{s.X}, {s.Y} &#183; {(s.Resizable?&quot;resizable&quot;:&quot;fixed&quot;)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">HorizontalAlignment</th><td><code>NwTextAlignment?</code></td></tr><tr><th scope="row">HorizontalScrollBarPolicy</th><td><code>NwScrollBarPolicy?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">VerticalAlignment</th><td><code>NwLabelVerticalAlignment?</code></td></tr><tr><th scope="row">VerticalScrollBarPolicy</th><td><code>NwScrollBarPolicy?</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr><tr><th scope="row">WidgetResizable</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">EnsureVisibleAsync</th><td><code>ValueTask EnsureVisibleAsync(int x, int y, int xMargin, int yMargin)</code></td></tr><tr><th scope="row">EnsureWidgetVisibleAsync</th><td><code>ValueTask EnsureWidgetVisibleAsync(string name, int xMargin, int yMargin)</code></td></tr><tr><th scope="row">ReadScrollStateAsync</th><td><code>ValueTask&lt;NwScrollAreaState&gt; ReadScrollStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">ScrollToAsync</th><td><code>ValueTask ScrollToAsync(int x, int y)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

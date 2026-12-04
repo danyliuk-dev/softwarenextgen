@@ -1,0 +1,41 @@
+<p>Open a modal dialog with a message and close action. Use <code>NwDialog</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/Dialog.webp" alt="Dialog in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Dialog</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Draft review example&quot;&gt;
+    &lt;h3&gt;Draft review&lt;/h3&gt;
+    &lt;NwDialog Name=&quot;draftReview&quot; id=&quot;draft-review&quot; Text=&quot;Review draft&quot; Title=&quot;Publish draft?&quot;
+              Message=&quot;The draft is ready for review.&quot; AcceptText=&quot;Publish&quot; CancelText=&quot;Keep editing&quot;
+              @ref=&quot;dialog&quot; Accepted=&quot;OnAccepted&quot; Rejected=&quot;OnRejected&quot; Finished=&quot;OnFinished&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;review-show&quot; @onclick=&quot;Show&quot;&gt;Review alongside editor&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;review-hide&quot; @onclick=&quot;Hide&quot;&gt;Hide review&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;review-defer&quot; @onclick=&quot;Defer&quot;&gt;Defer review&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;review-read&quot; @onclick=&quot;Inspect&quot;&gt;Read result&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;review-outcome&quot; aria-live=&quot;polite&quot;&gt;@outcome&lt;/output&gt;
+        &lt;output id=&quot;review-state&quot;&gt;@state&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwDialog? dialog;
+    private string outcome = &quot;&quot;, state = &quot;&quot;, decision = &quot;&quot;;
+    private void OnAccepted() =&gt; decision = &quot;Accepted&quot;;
+    private void OnRejected() =&gt; decision = &quot;Rejected&quot;;
+    private void OnFinished(int code)
+    {
+        outcome = $&quot;{(decision.Length &gt; 0 ? decision : &quot;Deferred&quot;)} ({code})&quot;;
+        decision = &quot;&quot;;
+    }
+    private Task Show() =&gt; dialog!.ShowAsync().AsTask();
+    private Task Hide() =&gt; dialog!.HideAsync().AsTask();
+    private async Task Defer()
+    {
+        if ((await dialog!.ReadDialogStateAsync()).Visible) await dialog.DoneAsync(7);
+    }
+    private async Task Inspect()
+    {
+        var current = await dialog!.ReadDialogStateAsync();
+        state = $&quot;{(current.Visible ? &quot;Visible&quot; : &quot;Hidden&quot;)} / {(current.Modal ? &quot;Modal&quot; : &quot;Modeless&quot;)} / {current.Result}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AcceptText</th><td><code>string</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">CancelText</th><td><code>string</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Message</th><td><code>string</code></td></tr><tr><th scope="row">Modal</th><td><code>bool?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SizeGripEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Title</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Accepted</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Finished</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Rejected</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AcceptAsync</th><td><code>ValueTask AcceptAsync()</code></td></tr><tr><th scope="row">CloseAsync</th><td><code>ValueTask CloseAsync()</code></td></tr><tr><th scope="row">DoneAsync</th><td><code>ValueTask DoneAsync(int result)</code></td></tr><tr><th scope="row">HideAsync</th><td><code>ValueTask HideAsync()</code></td></tr><tr><th scope="row">OpenAsync</th><td><code>ValueTask OpenAsync()</code></td></tr><tr><th scope="row">ReadDialogStateAsync</th><td><code>ValueTask&lt;NwDialogState&gt; ReadDialogStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">RejectAsync</th><td><code>ValueTask RejectAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetResultAsync</th><td><code>ValueTask SetResultAsync(int result)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">ShowAsync</th><td><code>ValueTask ShowAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

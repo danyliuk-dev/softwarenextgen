@@ -1,0 +1,42 @@
+<p>Choose one option in a radio group. Use <code>NwRadioButton</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/RadioButton.webp" alt="Radio button in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Radio button</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Delivery method&lt;/h3&gt;
+    &lt;NwForm Definition=&quot;@methods&quot; OnSignal=&quot;Changed&quot; /&gt;
+    &lt;NwRadioButton Name=&quot;reminder&quot; Text=&quot;@(&quot;Send a &amp;reminder&quot;)&quot; AutoExclusive=&quot;false&quot; @ref=&quot;reminder&quot;
+                   @bind-Checked=&quot;sendReminder&quot; Clicked=&quot;CountClick&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;delivery-set-reminder&quot; @onclick=&quot;Set&quot;&gt;Set reminder&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;delivery-click-reminder&quot; @onclick=&quot;Click&quot;&gt;Click reminder&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;delivery-read-reminder&quot; @onclick=&quot;Inspect&quot;&gt;Read reminder&lt;/button&gt;
+        &lt;output id=&quot;delivery-radio-events&quot;&gt;@string.Join(&quot; &quot;, events)&lt;/output&gt;
+        &lt;output id=&quot;delivery-reminder-state&quot;&gt;@(sendReminder ? &quot;On&quot; : &quot;Off&quot;) &#183; @clicks clicks&lt;/output&gt;
+        &lt;output id=&quot;delivery-radio-inspect&quot;&gt;@inspection&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private static NwNode Method(string name,string text,bool selected=false) =&gt; new(NwKind.RadioButton,name) {
+        Text=text, Value=selected ? &quot;true&quot; : &quot;false&quot;, Options=new Dictionary&lt;string,string&gt; { [&quot;buttonSignals&quot;]=&quot;true&quot; } };
+    private readonly string methods = new NwNode(NwKind.VBoxLayout,&quot;delivery-methods&quot;) {
+        Children=[Method(&quot;standard&quot;,&quot;&amp;Standard&quot;,true),Method(&quot;express&quot;,&quot;&amp;Express&quot;),Method(&quot;pickup&quot;,&quot;&amp;Pickup&quot;)] }.ToFormJson();
+    private readonly List&lt;string&gt; events = [];
+    private NwRadioButton? reminder;
+    private bool sendReminder;
+    private int clicks;
+    private string inspection=&quot;&quot;;
+    private void Changed(NwSignal e)
+    {
+        if(e.Signal==&quot;pressed&quot;) events.Clear();
+        if(e.Signal is &quot;pressed&quot; or &quot;toggled&quot; or &quot;released&quot; or &quot;clicked&quot;)
+            events.Add($&quot;{e.Sender}.{e.Signal}&quot;);
+    }
+    private void CountClick(bool value) =&gt; clicks++;
+    private async Task Set() =&gt; await reminder!.SetCheckedAsync(true);
+    private async Task Click() =&gt; await reminder!.ClickAsync();
+    private async Task Inspect()
+    {
+        var s = await reminder!.ReadRadioStateAsync();
+        inspection = $&quot;{(s.Checked ? &quot;On&quot; : &quot;Off&quot;)} &#183; {(s.Down ? &quot;Pressed&quot; : &quot;Released&quot;)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">AutoExclusive</th><td><code>bool?</code></td></tr><tr><th scope="row">Checked</th><td><code>bool?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CheckedChanged</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">Clicked</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Pressed</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Released</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Toggled</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AnimateClickAsync</th><td><code>ValueTask AnimateClickAsync()</code></td></tr><tr><th scope="row">ClickAsync</th><td><code>ValueTask ClickAsync()</code></td></tr><tr><th scope="row">ReadRadioStateAsync</th><td><code>ValueTask&lt;NwRadioButtonState&gt; ReadRadioStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCheckedAsync</th><td><code>ValueTask SetCheckedAsync(bool value)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetDownAsync</th><td><code>ValueTask SetDownAsync(bool down)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTextAsync</th><td><code>ValueTask SetTextAsync(string text)</code></td></tr><tr><th scope="row">ToggleAsync</th><td><code>ValueTask ToggleAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

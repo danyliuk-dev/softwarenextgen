@@ -1,0 +1,40 @@
+<p>Drag a handle to choose a numeric value. Use <code>NwSlider</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/Slider.webp" alt="Slider in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Slider</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Playback position&lt;/h3&gt;
+    &lt;NwSlider Name=&quot;playback-position&quot; @ref=&quot;slider&quot; @bind-Number=&quot;seconds&quot; Minimum=&quot;0&quot; Maximum=&quot;120&quot; SingleStep=&quot;2&quot;
+              PageStep=&quot;15&quot; Tracking=&quot;false&quot; Orientation=&quot;NwOrientation.Horizontal&quot; TickPosition=&quot;NwTickPosition.Below&quot;
+              TickInterval=&quot;15&quot; SliderMoved=&quot;Preview&quot; SliderPressed=&quot;Begin&quot; SliderReleased=&quot;End&quot; ActionTriggered=&quot;Action&quot;
+              RangeChanged=&quot;Range&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;playback-value&quot;&gt;@seconds&lt;/output&gt;
+        &lt;output id=&quot;playback-preview&quot;&gt;@preview&lt;/output&gt;
+        &lt;output id=&quot;playback-drag&quot;&gt;@drag&lt;/output&gt;
+        &lt;output id=&quot;playback-action&quot;&gt;@action&lt;/output&gt;
+        &lt;button id=&quot;playback-stage&quot; @onclick=&quot;Stage&quot;&gt;Preview 90 seconds&lt;/button&gt;
+        &lt;button id=&quot;playback-apply&quot; @onclick=&quot;Apply&quot;&gt;Apply preview&lt;/button&gt;
+        &lt;button id=&quot;playback-limit&quot; @onclick=&quot;Limit&quot;&gt;Limit to one minute&lt;/button&gt;
+        &lt;button id=&quot;playback-read&quot; @onclick=&quot;Read&quot;&gt;Read position&lt;/button&gt;
+        &lt;output id=&quot;playback-state&quot;&gt;@state&lt;/output&gt;
+        &lt;output id=&quot;playback-range&quot;&gt;@range&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwSlider? slider;
+    private int seconds=30, preview=30;
+    private string drag=&quot;&quot;, action=&quot;&quot;, range=&quot;&quot;, state=&quot;&quot;;
+    private void Preview(int value) =&gt; preview=value;
+    private void Begin() =&gt; drag=&quot;Dragging&quot;;
+    private void End() =&gt; drag=&quot;Released&quot;;
+    private void Action(NwSliderAction value) =&gt; action=value.ToString();
+    private void Range(NwSliderRange value) =&gt; range=$&quot;{value.Minimum}–{value.Maximum}&quot;;
+    private async Task Stage() =&gt; await slider!.SetPositionAsync(90);
+    private async Task Apply() =&gt; await slider!.TriggerActionAsync(NwSliderAction.Move);
+    private async Task Limit() =&gt; await slider!.SetRangeAsync(0,60);
+    private async Task Read()
+    {
+        var value=await slider!.ReadSliderStateAsync();
+        state=$&quot;{value.Position} / {value.Value}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">InvertedAppearance</th><td><code>bool?</code></td></tr><tr><th scope="row">InvertedControls</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Maximum</th><td><code>int?</code></td></tr><tr><th scope="row">Minimum</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Number</th><td><code>int?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Orientation</th><td><code>NwOrientation?</code></td></tr><tr><th scope="row">PageStep</th><td><code>int?</code></td></tr><tr><th scope="row">SingleStep</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">TickInterval</th><td><code>int?</code></td></tr><tr><th scope="row">TickPosition</th><td><code>NwTickPosition?</code></td></tr><tr><th scope="row">Tracking</th><td><code>bool?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ActionTriggered</th><td><code>EventCallback&lt;NwSliderAction&gt;</code></td></tr><tr><th scope="row">NumberChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">RangeChanged</th><td><code>EventCallback&lt;NwSliderRange&gt;</code></td></tr><tr><th scope="row">SliderMoved</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">SliderPressed</th><td><code>EventCallback</code></td></tr><tr><th scope="row">SliderReleased</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadSliderStateAsync</th><td><code>ValueTask&lt;NwSliderState&gt; ReadSliderStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetPositionAsync</th><td><code>ValueTask SetPositionAsync(int position)</code></td></tr><tr><th scope="row">SetRangeAsync</th><td><code>ValueTask SetRangeAsync(int min, int max)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetStepsAsync</th><td><code>ValueTask SetStepsAsync(int single, int page)</code></td></tr><tr><th scope="row">SetTrackingAsync</th><td><code>ValueTask SetTrackingAsync(bool tracking)</code></td></tr><tr><th scope="row">SetValueAsync</th><td><code>ValueTask SetValueAsync(int value)</code></td></tr><tr><th scope="row">TriggerActionAsync</th><td><code>ValueTask TriggerActionAsync(NwSliderAction action)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

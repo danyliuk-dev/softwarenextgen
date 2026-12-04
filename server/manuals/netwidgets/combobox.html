@@ -1,0 +1,46 @@
+<p>Choose one option from a drop-down list. Use <code>NwComboBox</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/ComboBox.webp" alt="Combo box in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Combo box</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Release channel&lt;/h3&gt;
+    &lt;label for=&quot;channel&quot;&gt;Channel&lt;/label&gt;
+    &lt;NwComboBox id=&quot;channel&quot; Name=&quot;channel&quot; Items=&quot;@channels&quot; @bind-CurrentIndex=&quot;index&quot;
+                Activated=&quot;OnActivated&quot; TextHighlighted=&quot;OnHighlight&quot; /&gt;
+    &lt;label for=&quot;custom-channel&quot;&gt;Custom channel&lt;/label&gt;
+    &lt;NwComboBox id=&quot;custom-channel&quot; Name=&quot;custom&quot; @ref=&quot;editor&quot; Editable=&quot;true&quot; Items=&quot;@channels&quot;
+                @bind-Value=&quot;draft&quot; MaxCount=&quot;5&quot; InsertPolicy=&quot;NwInsertPolicy.Bottom&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;select-beta&quot; @onclick=&quot;SelectBeta&quot;&gt;Select Beta&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;inspect-channel&quot; @onclick=&quot;Inspect&quot;&gt;Inspect custom channel&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;open-channels&quot; @onclick=&quot;Open&quot;&gt;Show custom channels&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;insert-channel&quot; @onclick=&quot;Insert&quot;&gt;Insert nightly channel&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;remove-channel&quot; @onclick=&quot;Remove&quot;&gt;Remove nightly channel&lt;/button&gt;
+        &lt;output id=&quot;custom-draft&quot;&gt;@draft&lt;/output&gt;
+        &lt;output id=&quot;channel-state&quot;&gt;Index @index &#183; Activations @activations &#183; Highlight @highlight&lt;/output&gt;
+        &lt;output id=&quot;custom-state&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private readonly NwComboItem[] channels = [new(&quot;Stable&quot;, 10), new(&quot;Beta&quot;, 20), new(&quot;Preview&quot;, 30)];
+    private NwComboBox? editor;
+    private int? index = 0;
+    private int activations;
+    private string? draft = &quot;Beta&quot;;
+    private string highlight = &quot;&quot;, status = &quot;&quot;;
+    private void OnActivated(int row) =&gt; activations++;
+    private void OnHighlight(string text) =&gt; highlight = text;
+    private void SelectBeta() =&gt; index = 1;
+    private async Task Open() =&gt; await editor!.ShowPopupAsync();
+    private async Task Insert()
+    {
+        if (await editor!.FindDataAsync(40) &lt; 0)
+            await editor.InsertItemAsync(0, new(&quot;Nightly&quot;, 40));
+    }
+    private async Task Remove() =&gt; await editor!.RemoveItemAsync(await editor.FindTextAsync(&quot;Nightly&quot;));
+    private async Task Inspect()
+    {
+        var state = await editor!.ReadComboStateAsync();
+        status = $&quot;{state.Index} &#183; {draft} &#183; {state.Data} &#183; {state.Count} items &#183; Beta at {await editor.FindDataAsync(20)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CurrentIndex</th><td><code>int?</code></td></tr><tr><th scope="row">DuplicatesEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Editable</th><td><code>bool?</code></td></tr><tr><th scope="row">InsertPolicy</th><td><code>NwInsertPolicy?</code></td></tr><tr><th scope="row">Items</th><td><code>IReadOnlyList&lt;NwComboItem&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">MaxCount</th><td><code>int?</code></td></tr><tr><th scope="row">MaxVisibleItems</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">PlaceholderText</th><td><code>string</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Activated</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">CurrentIndexChanged</th><td><code>EventCallback&lt;int?&gt;</code></td></tr><tr><th scope="row">CurrentTextChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">EditTextChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">Highlighted</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">TextActivated</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">TextHighlighted</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AddItemAsync</th><td><code>ValueTask AddItemAsync(NwComboItem item)</code></td></tr><tr><th scope="row">ClearAsync</th><td><code>ValueTask ClearAsync()</code></td></tr><tr><th scope="row">ClearEditTextAsync</th><td><code>ValueTask ClearEditTextAsync()</code></td></tr><tr><th scope="row">FindDataAsync</th><td><code>ValueTask&lt;int&gt; FindDataAsync(object data)</code></td></tr><tr><th scope="row">FindTextAsync</th><td><code>ValueTask&lt;int&gt; FindTextAsync(string text, StringComparison comparison)</code></td></tr><tr><th scope="row">HidePopupAsync</th><td><code>ValueTask HidePopupAsync()</code></td></tr><tr><th scope="row">InsertItemAsync</th><td><code>ValueTask InsertItemAsync(int index, NwComboItem item)</code></td></tr><tr><th scope="row">ReadComboStateAsync</th><td><code>ValueTask&lt;NwComboState&gt; ReadComboStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">RemoveItemAsync</th><td><code>ValueTask RemoveItemAsync(int index)</code></td></tr><tr><th scope="row">SetCurrentIndexAsync</th><td><code>ValueTask SetCurrentIndexAsync(int index)</code></td></tr><tr><th scope="row">SetCurrentTextAsync</th><td><code>ValueTask SetCurrentTextAsync(string text)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEditTextAsync</th><td><code>ValueTask SetEditTextAsync(string text)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetItemDataAsync</th><td><code>ValueTask SetItemDataAsync(int index, object data)</code></td></tr><tr><th scope="row">SetItemsAsync</th><td><code>ValueTask SetItemsAsync(IReadOnlyList&lt;NwComboItem&gt; items)</code></td></tr><tr><th scope="row">SetItemTextAsync</th><td><code>ValueTask SetItemTextAsync(int index, string text)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetMaxCountAsync</th><td><code>ValueTask SetMaxCountAsync(int count)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">ShowPopupAsync</th><td><code>ValueTask ShowPopupAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

@@ -1,0 +1,38 @@
+<p>Open a menu and choose a command. Use <code>NwMenu</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/Menu.webp" alt="Menu in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Menu</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Menu example&quot;&gt;
+    &lt;h3&gt;Document actions&lt;/h3&gt;
+    &lt;NwMenu Name=&quot;documentActions&quot; aria-label=&quot;Document actions&quot; Title=&quot;&amp;amp;Document&quot; Actions=&quot;actions&quot; @ref=&quot;menu&quot;
+            Triggered=&quot;Choose&quot; Hovered=&quot;Highlight&quot; AboutToShow=&quot;Opened&quot; AboutToHide=&quot;Closed&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;menu-open&quot; @onclick=&quot;Open&quot;&gt;Open actions&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;menu-lock&quot; @onclick=&quot;ToggleLock&quot;&gt;@(locked ? &quot;Enable rename&quot; : &quot;Disable rename&quot;)&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;menu-state&quot;&gt;@state&lt;/output&gt;
+        &lt;output id=&quot;menu-highlight&quot;&gt;@highlight&lt;/output&gt;
+        &lt;output id=&quot;menu-choice&quot; aria-live=&quot;polite&quot;&gt;@choice&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwMenu? menu;
+    private bool locked = true;
+    private string state = &quot;Closed&quot;, choice = &quot;&quot;, highlight = &quot;&quot;;
+    private readonly NwMenuAction[] actions = [
+        new(&quot;rename&quot;,&quot;Rename&quot;,Enabled:false), new(&quot;internal&quot;,&quot;Internal&quot;,Visible:false),
+        new(&quot;export&quot;,&quot;Export&quot;,Children:[new(&quot;export-copy&quot;,&quot;Copy&quot;),new(&quot;pdf&quot;,&quot;PDF&quot;)]),
+        new(&quot;clipboard&quot;,&quot;Clipboard&quot;,Children:[new(&quot;clipboard-copy&quot;,&quot;Copy&quot;)]),
+        new(&quot;&quot;,&quot;&quot;,Separator:true), new(&quot;guides&quot;,&quot;Show guides&quot;,Checked:true)];
+    private void Opened() =&gt; state = &quot;Open&quot;;
+    private void Closed() { state = &quot;Closed&quot;; highlight = &quot;&quot;; }
+    private void Highlight(NwMenuSelection item) =&gt; highlight = $&quot;Highlighted: {string.Join(&quot; / &quot;,item.Path)}&quot;;
+    private void Choose(NwMenuSelection item) =&gt;
+        choice = $&quot;{item.Id} &#183; {string.Join(&quot; / &quot;,item.Path)}&quot; + (item.Checked is bool value ? $&quot; &#183; {(value ? &quot;on&quot; : &quot;off&quot;)}&quot; : &quot;&quot;);
+    private Task Open() =&gt; menu!.PopupAsync().AsTask();
+    private async Task ToggleLock()
+    {
+        locked = !locked;
+        await menu!.SetActionEnabledAsync(&quot;rename&quot;,!locked);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Actions</th><td><code>IReadOnlyList&lt;NwMenuAction&gt;</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Title</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AboutToHide</th><td><code>EventCallback</code></td></tr><tr><th scope="row">AboutToShow</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Hovered</th><td><code>EventCallback&lt;NwMenuSelection&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Triggered</th><td><code>EventCallback&lt;NwMenuSelection&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CloseAsync</th><td><code>ValueTask CloseAsync()</code></td></tr><tr><th scope="row">PopupAsync</th><td><code>ValueTask PopupAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetActionCheckedAsync</th><td><code>ValueTask SetActionCheckedAsync(string id, bool value)</code></td></tr><tr><th scope="row">SetActionEnabledAsync</th><td><code>ValueTask SetActionEnabledAsync(string id, bool enabled)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

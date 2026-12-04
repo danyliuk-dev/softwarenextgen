@@ -1,0 +1,38 @@
+<p>Navigate hierarchical paths in successive columns. Use <code>NwColumnView</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/ColumnView.webp" alt="Column view in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Column view</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;line-edit-examples&quot; aria-label=&quot;Column view example&quot;&gt;
+    &lt;h3&gt;Project library&lt;/h3&gt;
+    &lt;NwColumnView id=&quot;project-library&quot; Name=&quot;library&quot; aria-label=&quot;Project library&quot; @ref=&quot;view&quot;
+                  Model=&quot;model&quot; Value=&quot;brief&quot; PreviewText=&quot;@preview&quot; ColumnWidths=&quot;widths&quot; ResizeGripsVisible=&quot;grips&quot;
+                  CurrentChanged=&quot;Current&quot; UpdatePreviewWidget=&quot;Preview&quot; Activated=&quot;Activate&quot; ColumnResized=&quot;Resized&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;label&gt;&lt;input id=&quot;library-grips&quot; type=&quot;checkbox&quot; @bind=&quot;grips&quot; /&gt; Resize grips&lt;/label&gt;
+            &lt;button id=&quot;library-root&quot; class=&quot;RwPushButton&quot; @onclick=&quot;ChangeRoot&quot;&gt;@(scoped ? &quot;Show all projects&quot; : &quot;Browse archive&quot;)&lt;/button&gt;
+            &lt;button id=&quot;library-inspect&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Inspect&quot;&gt;Inspect path&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;library-current&quot;&gt;@current&lt;/output&gt;
+        &lt;output id=&quot;library-status&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwColumnView? view;
+    private bool grips = true, scoped;
+    private string current = &quot;brief&quot;, preview = &quot;Design brief&quot;, status = &quot;&quot;;
+    private readonly int[] widths = [160, 180, 200];
+    private static readonly NwTreeModel model = new([&quot;Name&quot;], [
+        new(&quot;design&quot;, [&quot;Design&quot;], [new(&quot;brief&quot;, [&quot;Notes&quot;], Data: &quot;Design brief&quot;), new(&quot;layout&quot;, [&quot;Layout&quot;], Data: &quot;Page layout&quot;)]),
+        new(&quot;archive&quot;, [&quot;Archive&quot;], [new(&quot;notes&quot;, [&quot;Notes&quot;], Data: &quot;Archived notes&quot;)])
+    ]);
+    private void Current(NwTreeIndex? item) =&gt; current = item?.Id ?? &quot;&quot;;
+    private void Preview(NwTreeIndex item) =&gt; preview = item.Data?.GetString() ?? &quot;&quot;;
+    private void Activate(NwTreeIndex item) =&gt; status = $&quot;Opened {item.Id}&quot;;
+    private void Resized(NwColumnViewState state) =&gt; status = string.Join(&quot;, &quot;, state.Widths);
+    private async Task ChangeRoot()
+    {
+        scoped = !scoped;
+        await view!.SetRootAsync(scoped ? &quot;archive&quot; : null);
+    }
+    private async Task Inspect() =&gt; status = string.Join(&quot; / &quot;, (await view!.ReadColumnStateAsync()).Path);
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ColumnWidths</th><td><code>IReadOnlyList&lt;int&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Model</th><td><code>NwTreeModel</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">PreviewText</th><td><code>string</code></td></tr><tr><th scope="row">ResizeGripsVisible</th><td><code>bool?</code></td></tr><tr><th scope="row">RootId</th><td><code>string</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Activated</th><td><code>EventCallback&lt;NwTreeIndex&gt;</code></td></tr><tr><th scope="row">Clicked</th><td><code>EventCallback&lt;NwTreeIndex&gt;</code></td></tr><tr><th scope="row">ColumnResized</th><td><code>EventCallback&lt;NwColumnViewState&gt;</code></td></tr><tr><th scope="row">CurrentChanged</th><td><code>EventCallback&lt;NwTreeIndex&gt;</code></td></tr><tr><th scope="row">DoubleClicked</th><td><code>EventCallback&lt;NwTreeIndex&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Pressed</th><td><code>EventCallback&lt;NwTreeIndex&gt;</code></td></tr><tr><th scope="row">UpdatePreviewWidget</th><td><code>EventCallback&lt;NwTreeIndex&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">KeyboardSearchAsync</th><td><code>ValueTask KeyboardSearchAsync(string text)</code></td></tr><tr><th scope="row">ReadColumnStateAsync</th><td><code>ValueTask&lt;NwColumnViewState&gt; ReadColumnStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCurrentAsync</th><td><code>ValueTask SetCurrentAsync(string id)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetRootAsync</th><td><code>ValueTask SetRootAsync(string id)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

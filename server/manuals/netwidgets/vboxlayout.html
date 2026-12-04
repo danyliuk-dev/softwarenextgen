@@ -1,0 +1,36 @@
+<p>Stack items from top to bottom. Use <code>NwVBoxLayout</code> in a Razor component. Catalog group: Layout.</p><figure><img src="/images/netwidgets/VBoxLayout.webp" alt="Vertical layout in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Vertical layout</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Project notes&lt;/h3&gt;
+    &lt;NwVBoxLayout @ref=&quot;box&quot; Name=&quot;notes-layout&quot; Children=&quot;panels&quot; Spacing=&quot;gap&quot; Direction=&quot;direction&quot;
+                  ContentsMargins=&quot;margins&quot; Options=&quot;size&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button id=&quot;notes-reverse&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Reverse&quot;&gt;Reverse order&lt;/button&gt;
+        &lt;button id=&quot;notes-resize&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Resize&quot;&gt;Give both panels equal space&lt;/button&gt;
+        &lt;button id=&quot;notes-compact&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Compact&quot;&gt;Compact spacing&lt;/button&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwVBoxLayout? box;
+    private int gap = 10;
+    private NwBoxDirection direction = NwBoxDirection.TopToBottom;
+    private readonly NwMargins margins = new(12, 8, 16, 14);
+    private readonly NwOptions size = new() { MinimumHeight = &quot;250&quot;, MaximumHeight = &quot;250&quot; };
+    private readonly NwNode[] panels = [
+        new(NwKind.VBoxLayout, &quot;draft-panel&quot;) { Stretch = 1, Children = [
+            new(NwKind.Label, &quot;draft-label&quot;) { Text = &quot;Draft&quot; },
+            new(NwKind.LineEdit, &quot;draft-input&quot;) { Value = &quot;Project notes&quot; }] },
+        new(NwKind.HBoxLayout, &quot;review-panel&quot;) { Stretch = 2, Children = [
+            new(NwKind.Label, &quot;review-label&quot;) { Text = &quot;Review&quot; },
+            new(NwKind.HorizontalSpacer, &quot;review-space&quot;) { Stretch = 1 },
+            new(NwKind.Label, &quot;review-status&quot;) { Text = &quot;Pending&quot; }] }];
+    private void Reverse() =&gt; direction = direction == NwBoxDirection.TopToBottom
+        ? NwBoxDirection.BottomToTop : NwBoxDirection.TopToBottom;
+    private async Task Resize() =&gt; await box!.SetStretchAsync(1, 1);
+    private async Task Compact()
+    {
+        gap = 4;
+        await box!.SetContentsMarginsAsync(new(4, 4, 4, 4));
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">Direction</th><td><code>NwBoxDirection?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetContentsMarginsAsync</th><td><code>ValueTask SetContentsMarginsAsync(NwMargins margins)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetDirectionAsync</th><td><code>ValueTask SetDirectionAsync(NwBoxDirection direction)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetSpacingAsync</th><td><code>ValueTask SetSpacingAsync(int spacing)</code></td></tr><tr><th scope="row">SetStretchAsync</th><td><code>ValueTask SetStretchAsync(int index, int factor)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

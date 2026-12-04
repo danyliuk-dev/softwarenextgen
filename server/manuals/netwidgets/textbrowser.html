@@ -1,0 +1,44 @@
+<p>Read formatted paragraphs in a scrollable viewport. Use <code>NwTextBrowser</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/TextBrowser.webp" alt="Text browser in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Text browser</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;line-edit-examples&quot; aria-label=&quot;Text browser example&quot;&gt;
+    &lt;h3&gt;Operator handbook&lt;/h3&gt;
+    &lt;NwTextBrowser id=&quot;handbook&quot; Name=&quot;handbook&quot; aria-label=&quot;Handbook document&quot; @ref=&quot;browser&quot;
+                   Documents=&quot;documents&quot; SearchPaths=&quot;paths&quot; @bind-Source=&quot;source&quot; OpenLinks=&quot;follow&quot;
+                   AnchorClicked=&quot;Clicked&quot; BackwardAvailable=&quot;@(enabled =&gt; back = enabled)&quot; ForwardAvailable=&quot;@(enabled =&gt; forward = enabled)&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;handbook-back&quot; class=&quot;RwPushButton&quot; disabled=&quot;@(!back)&quot; @onclick=&quot;Back&quot;&gt;Back&lt;/button&gt;
+            &lt;button id=&quot;handbook-forward&quot; class=&quot;RwPushButton&quot; disabled=&quot;@(!forward)&quot; @onclick=&quot;Forward&quot;&gt;Forward&lt;/button&gt;
+            &lt;button id=&quot;handbook-home&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Home&quot;&gt;Home&lt;/button&gt;
+            &lt;button id=&quot;handbook-reload&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Reload&quot;&gt;Reload&lt;/button&gt;
+            &lt;button id=&quot;handbook-clear&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Clear&quot;&gt;Clear history&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;handbook-follow&quot; type=&quot;checkbox&quot; @bind=&quot;follow&quot; /&gt; Follow links&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;handbook-source&quot; aria-label=&quot;Document location&quot;&gt;@source&lt;/output&gt;
+        &lt;output id=&quot;handbook-link&quot; aria-live=&quot;polite&quot;&gt;@lastLink&lt;/output&gt;
+    }
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwTextBrowser? browser;
+    private bool follow = true, back, forward;
+    private string source = &quot;guide/index.html&quot;, lastLink = &quot;&quot;;
+    private static readonly string[] paths = [&quot;qrc:/handbook&quot;];
+    private static readonly Dictionary&lt;string,string&gt; documents = new()
+    {
+        [&quot;qrc:/handbook/guide/index.html&quot;] = &quot;&lt;html&gt;&lt;head&gt;&lt;title&gt;Overview&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h4&gt;Overview&lt;/h4&gt;&lt;p&gt;Choose a procedure.&lt;/p&gt;&lt;a href=&#39;checks.html&#39;&gt;Startup checks&lt;/a&gt;&lt;/body&gt;&lt;/html&gt;&quot;,
+        [&quot;qrc:/handbook/guide/checks.html&quot;] = &quot;&lt;html&gt;&lt;head&gt;&lt;title&gt;Startup checks&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h4&gt;Startup checks&lt;/h4&gt;&lt;p&gt;&lt;a href=&#39;#power&#39;&gt;Power supply&lt;/a&gt;&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Inspect the connections.&lt;/li&gt;&lt;li id=&#39;power&#39;&gt;Check the power supply.&lt;/li&gt;&lt;/ol&gt;&lt;/body&gt;&lt;/html&gt;&quot;
+    };
+    private void Clicked(string url) =&gt; lastLink = url;
+    private Task Back() =&gt; browser!.BackwardAsync().AsTask();
+    private Task Forward() =&gt; browser!.ForwardAsync().AsTask();
+    private Task Home() =&gt; browser!.HomeAsync().AsTask();
+    private async Task Reload()
+    {
+        await browser!.ReloadAsync();
+        var state = await browser.ReadBrowserStateAsync();
+        lastLink = $&quot;Reloaded {state.HistoryEntry(0)?.Title}&quot;;
+    }
+    private Task Clear() =&gt; browser!.ClearHistoryAsync().AsTask();
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Documents</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">OpenExternalLinks</th><td><code>bool?</code></td></tr><tr><th scope="row">OpenLinks</th><td><code>bool?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SearchPaths</th><td><code>IReadOnlyList&lt;string&gt;</code></td></tr><tr><th scope="row">Source</th><td><code>string</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">TextFormat</th><td><code>NwBrowserTextFormat?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">WordWrap</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AnchorClicked</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">BackwardAvailable</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">ForwardAvailable</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">Highlighted</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">HistoryChanged</th><td><code>EventCallback</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">SourceChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">BackwardAsync</th><td><code>ValueTask BackwardAsync()</code></td></tr><tr><th scope="row">ClearHistoryAsync</th><td><code>ValueTask ClearHistoryAsync()</code></td></tr><tr><th scope="row">ForwardAsync</th><td><code>ValueTask ForwardAsync()</code></td></tr><tr><th scope="row">HomeAsync</th><td><code>ValueTask HomeAsync()</code></td></tr><tr><th scope="row">ReadBrowserStateAsync</th><td><code>ValueTask&lt;NwBrowserState&gt; ReadBrowserStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReloadAsync</th><td><code>ValueTask ReloadAsync()</code></td></tr><tr><th scope="row">ScrollToAnchorAsync</th><td><code>ValueTask ScrollToAnchorAsync(string anchor)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetSourceAsync</th><td><code>ValueTask SetSourceAsync(string source)</code></td></tr><tr><th scope="row">SetTextAsync</th><td><code>ValueTask SetTextAsync(string text, NwBrowserTextFormat format)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

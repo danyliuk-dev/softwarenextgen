@@ -1,0 +1,28 @@
+<p>Capture a keyboard shortcut. Use <code>NwKeySequenceEdit</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/KeySequenceEdit.webp" alt="Shortcut editor in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Shortcut editor</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;line-edit-examples&quot; aria-label=&quot;Shortcut editor example&quot;&gt;
+    &lt;h3&gt;Command palette shortcut&lt;/h3&gt;
+    &lt;label for=&quot;palette-shortcut&quot;&gt;Shortcut&lt;/label&gt;
+    &lt;NwKeySequenceEdit id=&quot;palette-shortcut&quot; Name=&quot;paletteShortcut&quot; @ref=&quot;editor&quot;
+        @bind-KeySequence=&quot;shortcut&quot; MaximumSequenceLength=&quot;@(single ? 1 : 4)&quot;
+        FinishingKeyCombinations=&quot;finishKeys&quot; ClearButtonEnabled=&quot;true&quot; EditingFinished=&quot;Finished&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;label&gt;&lt;input id=&quot;single-shortcut&quot; type=&quot;checkbox&quot; @bind=&quot;single&quot; /&gt; Single combination&lt;/label&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;restore-shortcut&quot; @onclick=&quot;Restore&quot;&gt;Restore default&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;saved-shortcut&quot;&gt;@shortcut&lt;/output&gt;
+        &lt;output id=&quot;shortcut-status&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwKeySequenceEdit? editor;
+    private static readonly string[] finishKeys = [&quot;Tab&quot;, &quot;Shift+Tab&quot;, &quot;Return&quot;];
+    private string shortcut = &quot;Ctrl+K, Ctrl+P&quot;;
+    private string status = &quot;&quot;;
+    private bool single;
+    private Task Restore() =&gt; editor!.SetKeySequenceAsync(&quot;Ctrl+K, Ctrl+P&quot;).AsTask();
+    private async Task Finished() =&gt; status = &quot;Recorded &quot; + (await editor!.ReadKeySequenceStateAsync()).KeySequence;
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ClearButtonEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">FinishingKeyCombinations</th><td><code>IReadOnlyList&lt;string&gt;</code></td></tr><tr><th scope="row">KeySequence</th><td><code>string</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">MaximumSequenceLength</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">EditingFinished</th><td><code>EventCallback</code></td></tr><tr><th scope="row">KeySequenceChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ClearAsync</th><td><code>ValueTask ClearAsync()</code></td></tr><tr><th scope="row">ReadKeySequenceStateAsync</th><td><code>ValueTask&lt;NwKeySequenceState&gt; ReadKeySequenceStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetKeySequenceAsync</th><td><code>ValueTask SetKeySequenceAsync(string sequence)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

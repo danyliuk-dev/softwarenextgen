@@ -1,0 +1,37 @@
+<p>Group the application&#39;s central content and toolbars. Use <code>NwMainWindow</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/MainWindow.webp" alt="Main window in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Main window</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+@using System.Text.Json
+&lt;section aria-label=&quot;Manuscript workspace&quot;&gt;
+    &lt;h3&gt;Manuscript workspace&lt;/h3&gt;
+    &lt;NwMainWindow Name=&quot;manuscript&quot; id=&quot;manuscript-window&quot; Children=&quot;parts&quot; DockNestingEnabled=&quot;true&quot;
+                  VerticalTabs=&quot;vertical&quot; TabifiedDockWidgetActivated=&quot;Activated&quot; @ref=&quot;window&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;main-save&quot; @onclick=&quot;Save&quot;&gt;Save layout&lt;/button&gt;
+            &lt;button id=&quot;main-group&quot; @onclick=&quot;Group&quot;&gt;Group panels&lt;/button&gt;
+            &lt;button id=&quot;main-tabs&quot; @onclick=&quot;Rotate&quot;&gt;Rotate tabs&lt;/button&gt;
+            &lt;button id=&quot;main-move&quot; @onclick=&quot;Move&quot;&gt;Move toolbar left&lt;/button&gt;
+            &lt;button id=&quot;main-restore&quot; disabled=&quot;@(!saved.HasValue)&quot; @onclick=&quot;Restore&quot;&gt;Restore layout&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;main-active&quot;&gt;@active&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwMainWindow? window;
+    private JsonElement? saved;
+    private bool vertical;
+    private string active=&quot;&quot;;
+    private readonly NwNode[] parts=[
+        new(NwKind.ToolBar,&quot;fileTools&quot;) { Children=[new(NwKind.PushButton,&quot;printDraft&quot;){Text=&quot;Print draft&quot;}] },
+        new(NwKind.LineEdit,&quot;manuscriptTitle&quot;){Options=new NwOptions { [&quot;accessibleName&quot;]=&quot;Manuscript title&quot;,[&quot;placeholderText&quot;]=&quot;Manuscript title&quot; }},
+        Panel(&quot;outlineDock&quot;,&quot;Outline&quot;,&quot;left&quot;),Panel(&quot;historyDock&quot;,&quot;History&quot;,&quot;right&quot;)];
+    private static NwNode Panel(string name,string title,string area)=&gt;new(NwKind.DockWidget,name)
+        {Options=new NwOptions { [&quot;windowTitle&quot;]=title,[&quot;dockLocation&quot;]=area },Children=[new(NwKind.Label,name+&quot;Label&quot;){Text=title==&quot;Outline&quot;?&quot;Chapter list&quot;:&quot;Recent edits&quot;}]};
+    private void Activated(string name)=&gt;active=name;
+    private void Rotate()=&gt;vertical=!vertical;
+    private async Task Save()=&gt;saved=await window!.SaveStateAsync();
+    private Task Group()=&gt;window!.TabifyDockWidgetsAsync(&quot;outlineDock&quot;,&quot;historyDock&quot;).AsTask();
+    private Task Move()=&gt;window!.PlaceToolBarAsync(&quot;fileTools&quot;,NwDockLocation.Left).AsTask();
+    private Task Restore()=&gt;window!.RestoreStateAsync(saved!.Value).AsTask();
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">DockNestingEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">GroupedDragging</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">VerticalTabs</th><td><code>bool?</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">TabifiedDockWidgetActivated</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">PlaceToolBarAsync</th><td><code>ValueTask PlaceToolBarAsync(string name, NwDockLocation area, bool newLine)</code></td></tr><tr><th scope="row">RaiseDockWidgetAsync</th><td><code>ValueTask RaiseDockWidgetAsync(string name)</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">RestoreStateAsync</th><td><code>ValueTask RestoreStateAsync(JsonElement saved)</code></td></tr><tr><th scope="row">SaveStateAsync</th><td><code>ValueTask&lt;JsonElement&gt; SaveStateAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">SplitDockWidgetAsync</th><td><code>ValueTask SplitDockWidgetAsync(string first, string second, NwOrientation orientation)</code></td></tr><tr><th scope="row">TabifyDockWidgetsAsync</th><td><code>ValueTask TabifyDockWidgetsAsync(string first, string second)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

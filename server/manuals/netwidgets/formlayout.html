@@ -1,0 +1,41 @@
+<p>Pair field labels with their input controls. Use <code>NwFormLayout</code> in a Razor component. Catalog group: Layout.</p><figure><img src="/images/netwidgets/FormLayout.webp" alt="Form layout in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Form layout</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Delivery details&lt;/h3&gt;
+    &lt;NwFormLayout @ref=&quot;form&quot; Name=&quot;delivery-form&quot; Rows=&quot;rows&quot; RowWrapPolicy=&quot;wrap&quot; LabelAlignment=&quot;NwLabelAlignment.Right&quot;
+                  HorizontalSpacing=&quot;10&quot; VerticalSpacing=&quot;6&quot; ContentsMargins=&quot;margins&quot; Options=&quot;size&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button id=&quot;delivery-width&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Resize&quot;&gt;Toggle form width&lt;/button&gt;
+        &lt;button id=&quot;delivery-stack&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Stack&quot;&gt;Toggle stacked rows&lt;/button&gt;
+        &lt;button id=&quot;delivery-nowrap&quot; class=&quot;RwPushButton&quot; @onclick=&quot;NoWrap&quot;&gt;Keep rows side by side&lt;/button&gt;
+        &lt;button id=&quot;delivery-reference&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Reference&quot;&gt;Toggle reference row&lt;/button&gt;
+        &lt;button id=&quot;delivery-hint&quot; class=&quot;RwPushButton&quot; @onclick=&quot;SizeHint&quot;&gt;Use preferred field widths&lt;/button&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwFormLayout? form;
+    private NwRowWrapPolicy wrap = NwRowWrapPolicy.WrapLongRows;
+    private bool narrow, referenceVisible = true;
+    private readonly NwOptions size = new() { MinimumWidth=&quot;440&quot;, MaximumWidth=&quot;440&quot; };
+    private readonly NwMargins margins = new(8,8,8,8);
+    private readonly NwFormRow[] rows = [
+        new(new(NwKind.LineEdit,&quot;destination&quot;) { Value=&quot;Office&quot;, Options=new NwOptions { MinimumWidth=&quot;170&quot; } },
+            new(NwKind.Label,&quot;destination-label&quot;) { Text=&quot;Delivery destination&quot; }),
+        new(new(NwKind.LineEdit,&quot;reference&quot;) { Value=&quot;R-104&quot; }, new(NwKind.Label,&quot;reference-label&quot;) { Text=&quot;Ref&quot; }),
+        new(new(NwKind.Label,&quot;delivery-note&quot;) { Text=&quot;Confirm the destination before dispatch.&quot; }, Spanning:true)];
+    private async Task Resize()
+    {
+        narrow = !narrow;
+        int width = narrow ? 220 : 440;
+        await form!.SetSizeLimitsAsync(new(MinimumWidth:width,MaximumWidth:width));
+    }
+    private void Stack() =&gt; wrap = wrap == NwRowWrapPolicy.WrapAllRows ? NwRowWrapPolicy.WrapLongRows : NwRowWrapPolicy.WrapAllRows;
+    private void NoWrap() =&gt; wrap = NwRowWrapPolicy.DontWrapRows;
+    private async Task Reference()
+    {
+        referenceVisible = !referenceVisible;
+        await form!.SetRowVisibleAsync(1,referenceVisible);
+    }
+    private async Task SizeHint() =&gt; await form!.SetFieldGrowthPolicyAsync(NwFieldGrowthPolicy.FieldsStayAtSizeHint);
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">FieldGrowthPolicy</th><td><code>NwFieldGrowthPolicy?</code></td></tr><tr><th scope="row">HorizontalSpacing</th><td><code>int?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">LabelAlignment</th><td><code>NwLabelAlignment?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Rows</th><td><code>IReadOnlyList&lt;NwFormRow&gt;</code></td></tr><tr><th scope="row">RowWrapPolicy</th><td><code>NwRowWrapPolicy?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">VerticalSpacing</th><td><code>int?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetFieldGrowthPolicyAsync</th><td><code>ValueTask SetFieldGrowthPolicyAsync(NwFieldGrowthPolicy value)</code></td></tr><tr><th scope="row">SetLabelAlignmentAsync</th><td><code>ValueTask SetLabelAlignmentAsync(NwLabelAlignment value)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetRowVisibleAsync</th><td><code>ValueTask SetRowVisibleAsync(int row, bool visible)</code></td></tr><tr><th scope="row">SetRowWrapPolicyAsync</th><td><code>ValueTask SetRowWrapPolicyAsync(NwRowWrapPolicy value)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

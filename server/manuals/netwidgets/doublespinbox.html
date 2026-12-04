@@ -1,0 +1,40 @@
+<p>Enter a number with fractional steps. Use <code>NwDoubleSpinBox</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/DoubleSpinBox.webp" alt="Decimal spin box in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Decimal spin box</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Package weight&lt;/h3&gt;
+    &lt;NwDoubleSpinBox Name=&quot;package-weight&quot; @ref=&quot;weight&quot; @bind-Number=&quot;kilograms&quot; Minimum=&quot;0&quot; Maximum=&quot;12.375&quot;
+                     Decimals=&quot;3&quot; SingleStep=&quot;0.1&quot; Suffix=&quot; kg&quot; SpecialValueText=&quot;Unspecified&quot; KeyboardTracking=&quot;false&quot;
+                     TextChanged=&quot;ReportText&quot; EditingFinished=&quot;Finish&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;weight-value&quot;&gt;@kilograms.ToString(System.Globalization.CultureInfo.InvariantCulture)&lt;/output&gt;
+        &lt;output id=&quot;weight-text&quot;&gt;@text&lt;/output&gt;
+        &lt;output id=&quot;weight-edits&quot;&gt;@edits&lt;/output&gt;
+        &lt;button id=&quot;weight-precision&quot; @onclick=&quot;ChangePrecision&quot;&gt;Toggle precision&lt;/button&gt;
+        &lt;button id=&quot;weight-inspect&quot; @onclick=&quot;Inspect&quot;&gt;Read weight&lt;/button&gt;
+        &lt;output id=&quot;weight-state&quot;&gt;@state&lt;/output&gt;
+    }
+    &lt;h3&gt;Range limits&lt;/h3&gt;
+    &lt;label for=&quot;weight-minimum&quot;&gt;Minimum&lt;/label&gt;
+    &lt;NwDoubleSpinBox id=&quot;weight-minimum&quot; Name=&quot;weightMinimum&quot; Minimum=&quot;0&quot; Maximum=&quot;9.75&quot; Number=&quot;0&quot; /&gt;
+    &lt;label for=&quot;weight-maximum&quot;&gt;Maximum&lt;/label&gt;
+    &lt;NwDoubleSpinBox id=&quot;weight-maximum&quot; Name=&quot;weightMaximum&quot; Minimum=&quot;0&quot; Maximum=&quot;9.75&quot; Number=&quot;9.75&quot; /&gt;
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwDoubleSpinBox? weight;
+    private double kilograms = 1.125;
+    private int edits, decimals = 3;
+    private string text = &quot;&quot;, state = &quot;&quot;;
+    private void ReportText(string value) =&gt; text = value;
+    private void Finish() =&gt; edits++;
+    private async Task ChangePrecision()
+    {
+        decimals = decimals==3 ? 2 : 3;
+        await weight!.SetDecimalsAsync(decimals);
+    }
+    private async Task Inspect()
+    {
+        var spin = await weight!.ReadSpinStateAsync();
+        state = FormattableString.Invariant($&quot;{spin.Decimals} &#183; {spin.Maximum} &#183; {spin.Text}&quot;);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">ButtonSymbols</th><td><code>NwSpinButtonSymbols?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Decimals</th><td><code>int?</code></td></tr><tr><th scope="row">KeyboardTracking</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Maximum</th><td><code>double?</code></td></tr><tr><th scope="row">Minimum</th><td><code>double?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Number</th><td><code>double?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Prefix</th><td><code>string</code></td></tr><tr><th scope="row">ReadOnly</th><td><code>bool?</code></td></tr><tr><th scope="row">SingleStep</th><td><code>double?</code></td></tr><tr><th scope="row">SpecialValueText</th><td><code>string</code></td></tr><tr><th scope="row">StepType</th><td><code>NwSpinStepType?</code></td></tr><tr><th scope="row">Suffix</th><td><code>string</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Wrapping</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">EditingFinished</th><td><code>EventCallback</code></td></tr><tr><th scope="row">NumberChanged</th><td><code>EventCallback&lt;double&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">TextChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadSpinStateAsync</th><td><code>ValueTask&lt;NwDoubleSpinBoxState&gt; ReadSpinStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetDecimalsAsync</th><td><code>ValueTask SetDecimalsAsync(int decimals)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetRangeAsync</th><td><code>ValueTask SetRangeAsync(double minimum, double maximum)</code></td></tr><tr><th scope="row">SetSingleStepAsync</th><td><code>ValueTask SetSingleStepAsync(double value)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetValueAsync</th><td><code>ValueTask SetValueAsync(double value)</code></td></tr><tr><th scope="row">SetWrappingAsync</th><td><code>ValueTask SetWrappingAsync(bool enabled)</code></td></tr><tr><th scope="row">StepByAsync</th><td><code>ValueTask StepByAsync(int count)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

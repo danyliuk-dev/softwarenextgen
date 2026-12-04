@@ -1,0 +1,40 @@
+<p>Take up extra height and push items apart vertically. Use <code>NwVerticalSpacer</code> in a Razor component. Catalog group: Spacer.</p><figure><img src="/images/netwidgets/VerticalSpacer.webp" alt="Vertical Spacer in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Vertical Spacer</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Review panel spacing&lt;/h3&gt;
+    &lt;NwVBoxLayout @ref=&quot;panel&quot; Name=&quot;review-spacing&quot; Children=&quot;items&quot; Options=&quot;size&quot; Spacing=&quot;8&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;spacing-fix&quot; @onclick=&quot;ToggleFixed&quot;&gt;Toggle fixed gap&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;spacing-height&quot; @onclick=&quot;Resize&quot;&gt;Toggle panel height&lt;/button&gt;
+    }
+    &lt;NwVerticalSpacer @ref=&quot;footer&quot; Name=&quot;footer-space&quot; FixedHeight=&quot;12&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;spacing-footer&quot; @onclick=&quot;ToggleFooter&quot;&gt;Toggle footer spacing&lt;/button&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwVBoxLayout? panel;
+    private NwVerticalSpacer? footer;
+    private bool tall, compactFooter;
+    private readonly NwOptions size = new() { MinimumHeight=&quot;228&quot;, MaximumHeight=&quot;228&quot; };
+    private static NwOptions FixedPanel() =&gt; new() { MinimumHeight=&quot;20&quot;, MaximumHeight=&quot;20&quot; };
+    private readonly NwNode[] items = [
+        new(NwKind.VBoxLayout,&quot;spacing-header&quot;) { Options=FixedPanel(), Children=[new(NwKind.Label,&quot;spacing-title&quot;) { Text=&quot;Review notes&quot; }] },
+        new(NwKind.VerticalSpacer,&quot;review-first-gap&quot;) { Stretch=1 },
+        new(NwKind.VerticalSpacer,&quot;review-second-gap&quot;) { Stretch=2 },
+        new(NwKind.VBoxLayout,&quot;spacing-footer&quot;) { Options=FixedPanel(), Children=[new(NwKind.LineEdit,&quot;spacing-draft&quot;) { Value=&quot;Ready for review&quot; }] }];
+    private void ToggleFixed() =&gt; items[1] = items[1] with { FixedSpacerHeight = items[1].FixedSpacerHeight.HasValue ? null : 24 };
+    private async Task Resize()
+    {
+        tall = !tall;
+        var height = tall ? 288 : 228;
+        await panel!.SetSizeLimitsAsync(new(MinimumHeight:height,MaximumHeight:height));
+    }
+    private async Task ToggleFooter()
+    {
+        compactFooter = !compactFooter;
+        await footer!.SetFixedHeightAsync(compactFooter ? 0 : 12);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">FixedHeight</th><td><code>int?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetFixedHeightAsync</th><td><code>ValueTask SetFixedHeightAsync(int? height)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

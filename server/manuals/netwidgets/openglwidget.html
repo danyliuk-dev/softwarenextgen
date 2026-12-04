@@ -1,0 +1,42 @@
+<p>Render triangles using a WebGL context. Use <code>NwOpenGLWidget</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/OpenGLWidget.webp" alt="OpenGL widget in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>OpenGL widget</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Triangle preview&lt;/h3&gt;
+    &lt;NwOpenGLWidget @ref=&quot;canvas&quot; Name=&quot;mesh-preview&quot; Vertices=&quot;mesh&quot; Resized=&quot;SizeChanged&quot;
+                    ContextLost=&quot;Lost&quot; ContextRestored=&quot;Restored&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button id=&quot;mesh-shape&quot; class=&quot;RwPushButton&quot; @onclick=&quot;ChangeShape&quot;&gt;Toggle square&lt;/button&gt;
+        &lt;button id=&quot;mesh-clear&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Clear&quot;&gt;Clear triangles&lt;/button&gt;
+        &lt;button id=&quot;mesh-size&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Resize&quot;&gt;Toggle preview width&lt;/button&gt;
+        &lt;button id=&quot;mesh-grab&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Capture&quot;&gt;Capture frame&lt;/button&gt;
+        &lt;output id=&quot;mesh-state&quot;&gt;@status&lt;/output&gt;
+        @if (image != null) { &lt;img id=&quot;mesh-frame&quot; alt=&quot;Captured frame&quot; width=&quot;180&quot; src=&quot;@image&quot; /&gt; }
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwOpenGLWidget? canvas;
+    private static readonly NwGlVertex[] triangle = [new(-.8f,-.8f),new(.8f,-.8f),new(0,.8f)];
+    private static readonly NwGlVertex[] square = [new(-.8f,-.8f),new(.8f,-.8f),new(.8f,.8f),new(-.8f,-.8f),new(.8f,.8f),new(-.8f,.8f)];
+    private NwGlVertex[] mesh = triangle;
+    private string status = &quot;&quot;;
+    private string? image;
+    private bool narrow;
+    private void ChangeShape() =&gt; mesh = mesh == square ? triangle : square;
+    private async Task Clear() { mesh = []; await canvas!.SetVerticesAsync(mesh); }
+    private async Task Resize()
+    {
+        narrow = !narrow;
+        await canvas!.SetSizeLimitsAsync(narrow ? new(MaximumWidth:240) : null);
+    }
+    private void SizeChanged(NwOpenGLState s) =&gt; status = s.Valid ? $&quot;{s.Width} &#215; {s.Height}&quot; : &quot;WebGL unavailable&quot;;
+    private void Lost() =&gt; status = &quot;Context lost&quot;;
+    private void Restored(NwOpenGLState s) { SizeChanged(s); status = $&quot;Restored &#183; {status}&quot;; }
+    private async Task Capture()
+    {
+        await canvas!.RedrawAsync();
+        var bytes = await canvas.GrabFramebufferAsync();
+        image = bytes == null ? null : &quot;data:image/png;base64,&quot; + Convert.ToBase64String(bytes);
+        SizeChanged(await canvas.ReadOpenGLStateAsync());
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Vertices</th><td><code>IReadOnlyList&lt;NwGlVertex&gt;</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ContextLost</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ContextRestored</th><td><code>EventCallback&lt;NwOpenGLState&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Resized</th><td><code>EventCallback&lt;NwOpenGLState&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">GrabFramebufferAsync</th><td><code>ValueTask&lt;Byte[]&gt; GrabFramebufferAsync()</code></td></tr><tr><th scope="row">ReadOpenGLStateAsync</th><td><code>ValueTask&lt;NwOpenGLState&gt; ReadOpenGLStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">RedrawAsync</th><td><code>ValueTask RedrawAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVerticesAsync</th><td><code>ValueTask SetVerticesAsync(IReadOnlyList&lt;NwGlVertex&gt; vertices)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

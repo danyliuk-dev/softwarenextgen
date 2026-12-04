@@ -1,0 +1,27 @@
+<p>Place items in a grid of rows and columns. Use <code>NwGridLayout</code> in a Razor component. Catalog group: Layout.</p><figure><img src="/images/netwidgets/GridLayout.webp" alt="Grid layout in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Grid layout</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Issue review&lt;/h3&gt;
+    &lt;NwGridLayout @ref=&quot;grid&quot; Name=&quot;issue-grid&quot; Children=&quot;fields&quot; Options=&quot;size&quot; ContentsMargins=&quot;margins&quot;
+                  ColumnStretch=&quot;widths&quot; RowStretch=&quot;heights&quot; HorizontalSpacing=&quot;8&quot; VerticalSpacing=&quot;6&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;issue-equal&quot; @onclick=&quot;Equal&quot;&gt;Equal columns&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;issue-move&quot; @onclick=&quot;Move&quot;&gt;Move notes to a new row&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;issue-min&quot; @onclick=&quot;Minimum&quot;&gt;Widen first column&lt;/button&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwGridLayout? grid;
+    private int[] widths = [1,2];
+    private readonly int[] heights = [1,2];
+    private readonly NwMargins margins = new(12,4,16,4);
+    private readonly NwOptions size = new() { MinimumWidth=&quot;360&quot;, MaximumWidth=&quot;360&quot;, MinimumHeight=&quot;200&quot;, MaximumHeight=&quot;200&quot; };
+    private readonly NwNode[] fields = [
+        new(NwKind.Label,&quot;issue-id&quot;) { Text=&quot;Issue 42&quot;, Cell=new(0,0) },
+        new(NwKind.Label,&quot;issue-owner&quot;) { Text=&quot;In review&quot;, Cell=new(0,1) },
+        new(NwKind.LineEdit,&quot;issue-notes&quot;) { Value=&quot;Review notes&quot;, Cell=new(1,0,1,-1) }];
+    private void Equal() =&gt; widths = [1,1];
+    private async Task Move() =&gt; await grid!.SetCellAsync(2,new(2,1));
+    private async Task Minimum() =&gt; await grid!.SetColumnMinimumWidthAsync(0,200);
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ColumnMinimumWidths</th><td><code>IReadOnlyList&lt;int&gt;</code></td></tr><tr><th scope="row">ColumnStretch</th><td><code>IReadOnlyList&lt;int&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">HorizontalSpacing</th><td><code>int?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RowMinimumHeights</th><td><code>IReadOnlyList&lt;int&gt;</code></td></tr><tr><th scope="row">RowStretch</th><td><code>IReadOnlyList&lt;int&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">VerticalSpacing</th><td><code>int?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCellAsync</th><td><code>ValueTask SetCellAsync(int index, NwGridCell cell)</code></td></tr><tr><th scope="row">SetColumnMinimumWidthAsync</th><td><code>ValueTask SetColumnMinimumWidthAsync(int column, int width)</code></td></tr><tr><th scope="row">SetColumnStretchAsync</th><td><code>ValueTask SetColumnStretchAsync(int column, int factor)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetRowMinimumHeightAsync</th><td><code>ValueTask SetRowMinimumHeightAsync(int row, int height)</code></td></tr><tr><th scope="row">SetRowStretchAsync</th><td><code>ValueTask SetRowStretchAsync(int row, int factor)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

@@ -1,0 +1,47 @@
+<p>Edit and select a list of items. Use <code>NwListWidget</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/ListWidget.webp" alt="Item list in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Item list</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;line-edit-examples&quot; aria-label=&quot;Item list example&quot;&gt;
+    &lt;h3&gt;Packing list&lt;/h3&gt;
+    &lt;NwListWidget id=&quot;packing-list&quot; Name=&quot;packing&quot; aria-label=&quot;Packing list&quot; @ref=&quot;list&quot;
+                  Items=&quot;items&quot; EditableRows=&quot;editable&quot; HiddenRows=&quot;hidden&quot; CurrentRow=&quot;1&quot;
+                  SelectionMode=&quot;@(extended ? NwListSelectionMode.Extended : NwListSelectionMode.Single)&quot;
+                  ItemChanged=&quot;Changed&quot; ItemActivated=&quot;Activated&quot; ItemSelectionChanged=&quot;Selection&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;packing-take&quot; @onclick=&quot;Take&quot;&gt;Remove current item&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;packing-return&quot; disabled=&quot;@(removed == null)&quot; @onclick=&quot;Return&quot;&gt;Restore removed item&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;packing-sort&quot; @onclick=&quot;Sort&quot;&gt;Sort A–Z&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;packing-extended&quot; type=&quot;checkbox&quot; @bind=&quot;extended&quot; /&gt; Extended selection&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;packing-selection&quot;&gt;@count selected&lt;/output&gt;
+        &lt;output id=&quot;packing-status&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private static readonly string[] items = [&quot;Seal&quot;, &quot;Cable&quot;, &quot;Cable&quot;, &quot;Archived&quot;, &quot;Box | small&quot;];
+    private static readonly int[] editable = [1, 2], hidden = [3];
+    private NwListWidget? list;
+    private NwListWidgetItem? removed;
+    private bool extended = true;
+    private int count = 1;
+    private string status = &quot;&quot;;
+    private void Changed(NwListIndex item) =&gt; status = $&quot;Updated {item.Text}&quot;;
+    private void Activated(NwListIndex item) =&gt; status = $&quot;Activated {item.Text}&quot;;
+    private void Selection(int[] rows) =&gt; count = rows.Length;
+    private async Task Take()
+    {
+        var row = (await list!.ReadListStateAsync()).CurrentRow;
+        if (row &lt; 0) return;
+        removed = await list.TakeItemAsync(row);
+        status = $&quot;Removed {removed?.Text}&quot;;
+    }
+    private async Task Return()
+    {
+        if (removed == null) return;
+        await list!.AddItemAsync(removed);
+        status = $&quot;Restored {removed.Text}&quot;;
+        removed = null;
+    }
+    private Task Sort() =&gt; list!.SortAsync(NwListSortOrder.Ascending).AsTask();
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CurrentRow</th><td><code>int?</code></td></tr><tr><th scope="row">EditableRows</th><td><code>IReadOnlyList&lt;int&gt;</code></td></tr><tr><th scope="row">HiddenRows</th><td><code>IReadOnlyList&lt;int&gt;</code></td></tr><tr><th scope="row">Items</th><td><code>IReadOnlyList&lt;string&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SelectionMode</th><td><code>NwListSelectionMode?</code></td></tr><tr><th scope="row">SortingEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">SortOrder</th><td><code>NwListSortOrder?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">VirtualRows</th><td><code>bool?</code></td></tr><tr><th scope="row">VisibleRows</th><td><code>int?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CurrentItemChanged</th><td><code>EventCallback&lt;NwListIndex&gt;</code></td></tr><tr><th scope="row">CurrentRowChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">CurrentTextChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ItemActivated</th><td><code>EventCallback&lt;NwListIndex&gt;</code></td></tr><tr><th scope="row">ItemChanged</th><td><code>EventCallback&lt;NwListIndex&gt;</code></td></tr><tr><th scope="row">ItemClicked</th><td><code>EventCallback&lt;NwListIndex&gt;</code></td></tr><tr><th scope="row">ItemDoubleClicked</th><td><code>EventCallback&lt;NwListIndex&gt;</code></td></tr><tr><th scope="row">ItemPressed</th><td><code>EventCallback&lt;NwListIndex&gt;</code></td></tr><tr><th scope="row">ItemSelectionChanged</th><td><code>EventCallback&lt;int[]&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AddItemAsync</th><td><code>ValueTask AddItemAsync(string text)</code></td></tr><tr><th scope="row">AddItemAsync</th><td><code>ValueTask AddItemAsync(NwListWidgetItem item)</code></td></tr><tr><th scope="row">ClearAsync</th><td><code>ValueTask ClearAsync()</code></td></tr><tr><th scope="row">ClearSelectionAsync</th><td><code>ValueTask ClearSelectionAsync()</code></td></tr><tr><th scope="row">EditRowAsync</th><td><code>ValueTask EditRowAsync(int row)</code></td></tr><tr><th scope="row">InsertItemAsync</th><td><code>ValueTask InsertItemAsync(int row, NwListWidgetItem item)</code></td></tr><tr><th scope="row">KeyboardSearchAsync</th><td><code>ValueTask KeyboardSearchAsync(string text)</code></td></tr><tr><th scope="row">ReadListStateAsync</th><td><code>ValueTask&lt;NwListViewState&gt; ReadListStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ScrollToAsync</th><td><code>ValueTask ScrollToAsync(int row, NwListScrollHint hint)</code></td></tr><tr><th scope="row">SelectAllAsync</th><td><code>ValueTask SelectAllAsync()</code></td></tr><tr><th scope="row">SetCurrentRowAsync</th><td><code>ValueTask SetCurrentRowAsync(int row)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetRowEditableAsync</th><td><code>ValueTask SetRowEditableAsync(int row, bool enabled)</code></td></tr><tr><th scope="row">SetRowHiddenAsync</th><td><code>ValueTask SetRowHiddenAsync(int row, bool hidden)</code></td></tr><tr><th scope="row">SetRowSelectedAsync</th><td><code>ValueTask SetRowSelectedAsync(int row, bool selected)</code></td></tr><tr><th scope="row">SetRowTextAsync</th><td><code>ValueTask SetRowTextAsync(int row, string text)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SortAsync</th><td><code>ValueTask SortAsync(NwListSortOrder order)</code></td></tr><tr><th scope="row">TakeItemAsync</th><td><code>ValueTask&lt;NwListWidgetItem&gt; TakeItemAsync(int row)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

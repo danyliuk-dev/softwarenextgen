@@ -1,0 +1,45 @@
+<p>Choose a date from a calendar. Use <code>NwDateEdit</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/DateEdit.webp" alt="Date field in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Date field</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Release date&lt;/h3&gt;
+    &lt;label for=&quot;release-date&quot;&gt;Scheduled release&lt;/label&gt;
+    &lt;NwDateEdit Name=&quot;release&quot; id=&quot;release-date&quot; @ref=&quot;editor&quot; @bind-Date=&quot;date&quot;
+                MinimumDate=&quot;minimum&quot; MaximumDate=&quot;maximum&quot; DisplayFormat=&quot;dd MMM yyyy&quot;
+                ReadOnly=&quot;locked&quot; CalendarPopup=&quot;true&quot; OnSignal=&quot;Record&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;release-value&quot;&gt;@N(date)&lt;/output&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;release-month&quot; @onclick=&quot;NextMonth&quot;&gt;Next month&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;release-range&quot; @onclick=&quot;Narrow&quot;&gt;Limit to February&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;release-lock&quot; @onclick=&quot;Lock&quot;&gt;@(locked ? &quot;Unlock date&quot; : &quot;Lock date&quot;)&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;release-read&quot; @onclick=&quot;Read&quot;&gt;Read date&lt;/button&gt;
+        &lt;output id=&quot;release-state&quot;&gt;@status&lt;/output&gt;
+        &lt;output id=&quot;release-signals&quot;&gt;@string.Join(&quot; &quot;, signals)&lt;/output&gt;
+    }
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwDateEdit? editor;
+    private DateOnly date = new(2024,1,31), minimum = new(2024,1,1), maximum = new(2024,3,31);
+    private bool locked;
+    private string status = &quot;&quot;;
+    private readonly List&lt;string&gt; signals = [];
+    private static string N(DateOnly date) =&gt; date.ToString(&quot;yyyy-MM-dd&quot;,System.Globalization.CultureInfo.InvariantCulture);
+    private async Task NextMonth()
+    {
+        await editor!.SetSelectedSectionAsync(NwDateSection.Month);
+        await editor.StepByAsync(1);
+    }
+    private void Narrow() { minimum = new(2024,2,1); maximum = new(2024,2,29); }
+    private void Lock() =&gt; locked = !locked;
+    private async Task Read()
+    {
+        var s = await editor!.ReadDateStateAsync();
+        status = $&quot;{N(s.Date)} &#183; {N(s.Minimum)} – {N(s.Maximum)} &#183; {s.Sections?.Length} sections&quot;;
+    }
+    private void Record(NwSignal e)
+    {
+        if (e.Signal == &quot;dateTimeChanged&quot;) signals.Clear();
+        if (e.Signal is &quot;dateTimeChanged&quot; or &quot;userDateChanged&quot; or &quot;dateChanged&quot;) signals.Add(e.Signal);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">CalendarPopup</th><td><code>bool?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CurrentSectionIndex</th><td><code>int?</code></td></tr><tr><th scope="row">Date</th><td><code>DateOnly?</code></td></tr><tr><th scope="row">DisplayFormat</th><td><code>string</code></td></tr><tr><th scope="row">KeyboardTracking</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">MaximumDate</th><td><code>DateOnly?</code></td></tr><tr><th scope="row">MinimumDate</th><td><code>DateOnly?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">ReadOnly</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">DateChanged</th><td><code>EventCallback&lt;DateOnly&gt;</code></td></tr><tr><th scope="row">DateTimeChanged</th><td><code>EventCallback&lt;DateTime&gt;</code></td></tr><tr><th scope="row">EditingFinished</th><td><code>EventCallback</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">UserDateChanged</th><td><code>EventCallback&lt;DateOnly&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ClearMaximumDateAsync</th><td><code>ValueTask ClearMaximumDateAsync()</code></td></tr><tr><th scope="row">ClearMinimumDateAsync</th><td><code>ValueTask ClearMinimumDateAsync()</code></td></tr><tr><th scope="row">ReadDateStateAsync</th><td><code>ValueTask&lt;NwDateEditState&gt; ReadDateStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCalendarPopupAsync</th><td><code>ValueTask SetCalendarPopupAsync(bool enabled)</code></td></tr><tr><th scope="row">SetCurrentSectionIndexAsync</th><td><code>ValueTask SetCurrentSectionIndexAsync(int index)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetDateAsync</th><td><code>ValueTask SetDateAsync(DateOnly date)</code></td></tr><tr><th scope="row">SetDateRangeAsync</th><td><code>ValueTask SetDateRangeAsync(DateOnly minimum, DateOnly maximum)</code></td></tr><tr><th scope="row">SetDisplayFormatAsync</th><td><code>ValueTask SetDisplayFormatAsync(string pattern)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetMaximumDateAsync</th><td><code>ValueTask SetMaximumDateAsync(DateOnly date)</code></td></tr><tr><th scope="row">SetMinimumDateAsync</th><td><code>ValueTask SetMinimumDateAsync(DateOnly date)</code></td></tr><tr><th scope="row">SetSelectedSectionAsync</th><td><code>ValueTask SetSelectedSectionAsync(NwDateSection section)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">StepByAsync</th><td><code>ValueTask StepByAsync(int count)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

@@ -1,0 +1,35 @@
+<p>Group related fields under a heading. Use <code>NwGroupBox</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/GroupBox.webp" alt="Group box in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Group box</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Delivery instructions example&quot;&gt;
+    &lt;h3&gt;Delivery options&lt;/h3&gt;
+    &lt;NwGroupBox Name=&quot;deliveryGroup&quot; id=&quot;delivery-group&quot; Title=&quot;@title&quot; Checkable=&quot;true&quot; @bind-Checked=&quot;Active&quot;
+                Clicked=&quot;Click&quot; Flat=&quot;flat&quot; Alignment=&quot;alignment&quot; Enabled=&quot;enabled&quot; ContentsMargins=&quot;margins&quot; Children=&quot;fields&quot; @ref=&quot;group&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;delivery-toggle&quot; @onclick=&quot;Toggle&quot;&gt;Toggle from code&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;delivery-enable&quot; @onclick=&quot;() =&gt; enabled=!enabled&quot;&gt;@(enabled?&quot;Disable group&quot;:&quot;Enable group&quot;)&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;delivery-style&quot; @onclick=&quot;Style&quot;&gt;Change heading style&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;delivery-events&quot;&gt;@changes changes &#183; @clicks clicks&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwGroupBox? group;
+    private bool active=true,enabled=true,flat;
+    private int changes,clicks;
+    private readonly NwMargins margins=new(12,8,12,8);
+    private string title=&quot;Delivery &amp;instructions&quot;;
+    private NwTextAlignment alignment=NwTextAlignment.Left;
+    private bool Active { get =&gt; active; set { active=value; changes++; } }
+    private void Click(bool value) =&gt; clicks++;
+    private async Task Toggle() =&gt; await group!.SetCheckedAsync(!await group.IsCheckedAsync());
+    private void Style()
+    {
+        flat=!flat;alignment=flat?NwTextAlignment.Right:NwTextAlignment.Left;
+        title=flat?&quot;Driver &amp;instructions&quot;:&quot;Delivery &amp;instructions&quot;;
+    }
+    private readonly NwNode[] fields=[
+        new(NwKind.LineEdit,&quot;deliveryNote&quot;){ Value=&quot;Ring the bell&quot;,Options=new NwOptions { [&quot;accessibleName&quot;]=&quot;Driver note&quot; } },
+        new(NwKind.LineEdit,&quot;deliveryCode&quot;){ Value=&quot;Standard&quot;,Options=new NwOptions { [&quot;enabled&quot;]=&quot;false&quot;,[&quot;accessibleName&quot;]=&quot;Service code&quot; } }];
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Alignment</th><td><code>NwTextAlignment?</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Checkable</th><td><code>bool?</code></td></tr><tr><th scope="row">Checked</th><td><code>bool?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Flat</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Title</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CheckedChanged</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">Clicked</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">IsCheckedAsync</th><td><code>ValueTask&lt;bool&gt; IsCheckedAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">SetCheckedAsync</th><td><code>ValueTask SetCheckedAsync(bool value)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

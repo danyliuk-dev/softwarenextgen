@@ -1,0 +1,60 @@
+<p>Display a read-only text label. Use <code>NwLabel</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/Label.webp" alt="Label in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Label</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;label-examples&quot; aria-label=&quot;Label examples&quot;&gt;
+    &lt;h3&gt;Image and animation&lt;/h3&gt;
+    &lt;NwLabel @ref=&quot;mediaLabel&quot; Name=&quot;chartPreview&quot; Media=&quot;@initial&quot; ScaledContents=&quot;@scale&quot;
+             FrameShape=&quot;NwLabelFrame.Panel&quot; FrameShadow=&quot;NwFrameShadow.Sunken&quot; Margin=&quot;4&quot; Options=&quot;@alignmentSize&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;label&gt;&lt;input id=&quot;label-scale&quot; type=&quot;checkbox&quot; @bind=&quot;scale&quot; /&gt; Scale image to fit&lt;/label&gt;
+        &lt;div class=&quot;label-actions&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;ShowPixmap&quot;&gt;Bitmap&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;ShowPicture&quot;&gt;Vector&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;ShowMovie&quot;&gt;Animation&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;ShowText&quot;&gt;Text&lt;/button&gt;
+        &lt;/div&gt;
+    }
+    &lt;h3&gt;Formatted label&lt;/h3&gt;
+    &lt;NwLabel @ref=&quot;documentLabel&quot; Name=&quot;documentPreview&quot; Text=&quot;@document&quot; TextFormat=&quot;NwLabelTextFormat.Markdown&quot; ResourceProvider=&quot;@ResolveImage&quot;
+             FrameShape=&quot;NwLabelFrame.Box&quot; Margin=&quot;6&quot; Indent=&quot;4&quot; WordWrap=&quot;true&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;label-actions&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;Measure&quot;&gt;Measure text&lt;/button&gt;
+            @if (dimensions != null) { &lt;output id=&quot;label-dimensions&quot;&gt;@dimensions&lt;/output&gt; }
+        &lt;/div&gt;
+    }
+    &lt;h3&gt;Keyboard shortcut&lt;/h3&gt;
+    &lt;NwLabel Name=&quot;fieldCaption&quot; Buddy=&quot;label-project-field&quot; Text=&quot;@(&quot;&amp;Project name&quot;)&quot; /&gt;
+    &lt;NwLineEdit id=&quot;label-project-field&quot; Name=&quot;project&quot; Value=&quot;Release notes&quot; /&gt;
+    &lt;h3&gt;Text alignment&lt;/h3&gt;
+    &lt;NwLabel Name=&quot;centerCaption&quot; Text=&quot;Project&quot; Alignment=&quot;NwLabelHorizontalAlignment.Center&quot; Margin=&quot;4&quot; Indent=&quot;3&quot; Options=&quot;@alignmentSize&quot; /&gt;
+    &lt;NwLabel Name=&quot;rightCaption&quot; Text=&quot;Project&quot; Alignment=&quot;NwLabelHorizontalAlignment.Right&quot; VerticalAlignment=&quot;NwLabelVerticalAlignment.Bottom&quot; Margin=&quot;4&quot; Indent=&quot;3&quot; Options=&quot;@alignmentSize&quot; /&gt;
+    &lt;NwLabel Name=&quot;rtlCaption&quot; Text=&quot;Project&quot; VerticalAlignment=&quot;NwLabelVerticalAlignment.Top&quot; Margin=&quot;4&quot; Indent=&quot;3&quot; Options=&quot;@rtlSize&quot; /&gt;
+    &lt;NwLabel Name=&quot;rtlHebrewCaption&quot; Text=&quot;שלום&quot; VerticalAlignment=&quot;NwLabelVerticalAlignment.Top&quot; Margin=&quot;4&quot; Indent=&quot;3&quot; Options=&quot;@rtlSize&quot; /&gt;
+    &lt;NwLabel Name=&quot;disabledCaption&quot; Text=&quot;Project&quot; VerticalAlignment=&quot;NwLabelVerticalAlignment.Top&quot; Margin=&quot;4&quot; Indent=&quot;3&quot; Options=&quot;@disabledSize&quot; /&gt;
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwLabel? mediaLabel, documentLabel;
+    private bool scale = true;
+    private string? dimensions;
+    private async Task Measure()
+    {
+        var preferred = await documentLabel!.SizeHintAsync();
+        var minimum = await documentLabel.MinimumSizeHintAsync();
+        var height = await documentLabel.HeightForWidthAsync(160);
+        dimensions = $&quot;Preferred {preferred.Width} &#215; {preferred.Height}, minimum {minimum.Width} &#215; {minimum.Height}, height at 160 px: {height}&quot;;
+    }
+    private static readonly NwLabelMedia initial = NwLabelMedia.Pixmap(&quot;label/chart.png&quot;, &quot;Weekly activity&quot;);
+    private static readonly NwOptions alignmentSize = LabelSize();
+    private static readonly NwOptions rtlSize = LabelSize(&quot;rtl&quot;);
+    private static readonly NwOptions disabledSize = LabelSize(enabled: false);
+    private static NwOptions LabelSize(string? direction = null, bool enabled = true) =&gt; new() { LayoutDirection = direction, Enabled = enabled, MinimumWidth = &quot;160&quot;, MaximumWidth = &quot;160&quot;, MinimumHeight = &quot;56&quot;, MaximumHeight = &quot;56&quot; };
+    private const string document = &quot;&lt;style&gt;strong { color: #267362; }&lt;/style&gt;\n\n**Weekly activity**\n\n![Trend](charts:trend)&quot;;
+    private static string? ResolveImage(string name) =&gt; name == &quot;charts:trend&quot; ? &quot;label/trend.svg&quot; : null;
+    private Task ShowPixmap() =&gt; mediaLabel!.SetPixmapAsync(initial.Source, initial.Alt).AsTask();
+    private Task ShowPicture() =&gt; mediaLabel!.SetPictureAsync(&quot;label/trend.svg&quot;, &quot;Activity trend&quot;).AsTask();
+    private Task ShowMovie() =&gt; mediaLabel!.SetMovieAsync(&quot;label/activity.gif&quot;, &quot;Activity by day&quot;).AsTask();
+    private Task ShowText() =&gt; mediaLabel!.SetTextAsync(&quot;Weekly activity&quot;).AsTask();
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Alignment</th><td><code>NwLabelHorizontalAlignment?</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Buddy</th><td><code>string</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">FrameShadow</th><td><code>NwFrameShadow?</code></td></tr><tr><th scope="row">FrameShape</th><td><code>NwLabelFrame?</code></td></tr><tr><th scope="row">Indent</th><td><code>int?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">LineWidth</th><td><code>int?</code></td></tr><tr><th scope="row">Margin</th><td><code>int?</code></td></tr><tr><th scope="row">Media</th><td><code>NwLabelMedia</code></td></tr><tr><th scope="row">MidLineWidth</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">OpenExternalLinks</th><td><code>bool?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">ResourceProvider</th><td><code>Func&lt;string, string&gt;</code></td></tr><tr><th scope="row">ScaledContents</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">TextFormat</th><td><code>NwLabelTextFormat?</code></td></tr><tr><th scope="row">TextInteractionFlags</th><td><code>NwTextInteraction?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">VerticalAlignment</th><td><code>NwLabelVerticalAlignment?</code></td></tr><tr><th scope="row">WordWrap</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">LinkActivated</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">LinkHovered</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ClearAsync</th><td><code>ValueTask ClearAsync()</code></td></tr><tr><th scope="row">HeightForWidthAsync</th><td><code>ValueTask&lt;int&gt; HeightForWidthAsync(int width)</code></td></tr><tr><th scope="row">MinimumSizeHintAsync</th><td><code>ValueTask&lt;NwLabelSize&gt; MinimumSizeHintAsync()</code></td></tr><tr><th scope="row">ReadLabelStateAsync</th><td><code>ValueTask&lt;NwLabelState&gt; ReadLabelStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetMovieAsync</th><td><code>ValueTask SetMovieAsync(string source, string alt)</code></td></tr><tr><th scope="row">SetNumAsync</th><td><code>ValueTask SetNumAsync(int value)</code></td></tr><tr><th scope="row">SetNumAsync</th><td><code>ValueTask SetNumAsync(double value)</code></td></tr><tr><th scope="row">SetPictureAsync</th><td><code>ValueTask SetPictureAsync(string source, string alt)</code></td></tr><tr><th scope="row">SetPixmapAsync</th><td><code>ValueTask SetPixmapAsync(string source, string alt)</code></td></tr><tr><th scope="row">SetSelectionAsync</th><td><code>ValueTask SetSelectionAsync(int start, int length)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTextAsync</th><td><code>ValueTask SetTextAsync(string text)</code></td></tr><tr><th scope="row">SizeHintAsync</th><td><code>ValueTask&lt;NwLabelSize&gt; SizeHintAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

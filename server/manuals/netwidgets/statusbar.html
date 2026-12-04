@@ -1,0 +1,49 @@
+<p>Show a status message at the edge of a window. Use <code>NwStatusBar</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/StatusBar.webp" alt="Status bar in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Status bar</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Editor status&quot;&gt;
+    &lt;h3&gt;Editor status&lt;/h3&gt;
+    &lt;NwStatusBar Name=&quot;editorStatus&quot; aria-label=&quot;Editor status&quot; @ref=&quot;bar&quot; Text=&quot;Ready&quot; Items=&quot;items&quot;
+                 CurrentMessage=&quot;Document loaded&quot; PermanentText=&quot;@connection&quot; SizeGripEnabled=&quot;grip&quot; MessageChanged=&quot;Changed&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;status-save&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Save&quot;&gt;Show save notice&lt;/button&gt;
+            &lt;button id=&quot;status-hold&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Hold&quot;&gt;Pause editing&lt;/button&gt;
+            &lt;button id=&quot;status-clear&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Clear&quot;&gt;Clear notice&lt;/button&gt;
+            &lt;button id=&quot;status-options&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Toggle&quot;&gt;Switch editor mode&lt;/button&gt;
+            &lt;button id=&quot;status-position&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Position&quot;&gt;Toggle cursor position&lt;/button&gt;
+            &lt;button id=&quot;status-read&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Inspect&quot;&gt;Read status&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;status-events&quot;&gt;@changes&lt;/output&gt;
+        &lt;output id=&quot;status-state&quot;&gt;@snapshot&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwStatusBar? bar;
+    private readonly NwStatusItem[] items = [
+        new(new(NwKind.Label,&quot;cursorPosition&quot;) { Text = &quot;Line 1&quot; }),
+        new(new(NwKind.Label,&quot;encoding&quot;) { Text = &quot;UTF-8&quot; }, Permanent:true)];
+    private string connection = &quot;Connected&quot;, snapshot = &quot;&quot;;
+    private bool grip = true, positionVisible = true;
+    private int changes;
+    private void Changed(string message) =&gt; changes++;
+    private Task Save() =&gt; bar!.ShowMessageAsync(&quot;Saved&quot;,900).AsTask();
+    private Task Hold() =&gt; bar!.ShowMessageAsync(&quot;Paused&quot;).AsTask();
+    private Task Clear() =&gt; bar!.ClearMessageAsync().AsTask();
+    private void Toggle() { grip = !grip; connection = grip ? &quot;Connected&quot; : &quot;Offline&quot;; }
+    private async Task Position()
+    {
+        if (positionVisible) await bar!.RemoveWidgetAsync(&quot;cursorPosition&quot;);
+        else
+        {
+            await bar!.InsertWidgetAsync(&quot;cursorPosition&quot;);
+            await bar.SetWidgetVisibleAsync(&quot;cursorPosition&quot;,true);
+        }
+        positionVisible = !positionVisible;
+    }
+    private async Task Inspect()
+    {
+        var state = await bar!.ReadStatusBarStateAsync();
+        snapshot = $&quot;{state.CurrentMessage} / {state.Text} / {state.PermanentText} / {(state.SizeGripEnabled ? &quot;resizable&quot; : &quot;fixed&quot;)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CurrentMessage</th><td><code>string</code></td></tr><tr><th scope="row">Items</th><td><code>IReadOnlyList&lt;NwStatusItem&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">PermanentText</th><td><code>string</code></td></tr><tr><th scope="row">SizeGripEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">MessageChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ClearMessageAsync</th><td><code>ValueTask ClearMessageAsync()</code></td></tr><tr><th scope="row">InsertWidgetAsync</th><td><code>ValueTask InsertWidgetAsync(string widget, bool permanent, int index, int stretch)</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadStatusBarStateAsync</th><td><code>ValueTask&lt;NwStatusBarState&gt; ReadStatusBarStateAsync()</code></td></tr><tr><th scope="row">RemoveWidgetAsync</th><td><code>ValueTask RemoveWidgetAsync(string widget)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetPermanentTextAsync</th><td><code>ValueTask SetPermanentTextAsync(string text)</code></td></tr><tr><th scope="row">SetSizeGripEnabledAsync</th><td><code>ValueTask SetSizeGripEnabledAsync(bool enabled)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetWidgetVisibleAsync</th><td><code>ValueTask SetWidgetVisibleAsync(string widget, bool visible)</code></td></tr><tr><th scope="row">ShowMessageAsync</th><td><code>ValueTask ShowMessageAsync(string message, int timeoutMilliseconds)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

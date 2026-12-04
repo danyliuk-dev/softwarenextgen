@@ -1,0 +1,32 @@
+<p>Scroll through a range horizontally or vertically. Use <code>NwScrollBar</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/ScrollBar.webp" alt="Scroll bar in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Scroll bar</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Document pages&lt;/h3&gt;
+    &lt;p id=&quot;document-window&quot;&gt;Pages @(offset+1)–@(offset+pageSize) of 100&lt;/p&gt;
+    &lt;NwScrollBar @ref=&quot;bar&quot; Name=&quot;document-scroll&quot; aria-controls=&quot;document-window&quot; aria-label=&quot;Document pages&quot;
+                 @bind-Number=&quot;offset&quot; Orientation=&quot;NwOrientation.Horizontal&quot; Maximum=&quot;80&quot; PageStep=&quot;20&quot;
+                 SingleStep=&quot;2&quot; Tracking=&quot;false&quot; SliderMoved=&quot;Preview&quot; SliderPressed=&quot;Begin&quot; SliderReleased=&quot;End&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;document-offset&quot;&gt;@offset&lt;/output&gt;
+        &lt;output id=&quot;document-preview&quot;&gt;@preview&lt;/output&gt;
+        &lt;output id=&quot;document-drag&quot;&gt;@drag&lt;/output&gt;
+        &lt;button id=&quot;document-expand&quot; @onclick=&quot;Expand&quot;&gt;Show 50 pages&lt;/button&gt;
+        &lt;button id=&quot;document-last&quot; @onclick=&quot;Last&quot;&gt;Go to last page group&lt;/button&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwScrollBar? bar;
+    private int offset=20,preview=20,pageSize=20;
+    private string drag=&quot;&quot;;
+    private void Preview(int position) =&gt; preview=position;
+    private void Begin() =&gt; drag=&quot;Dragging&quot;;
+    private void End() =&gt; drag=&quot;Released&quot;;
+    private async Task Expand()
+    {
+        pageSize=50;
+        await bar!.SetStepsAsync(2,pageSize);
+        await bar.SetRangeAsync(0,100-pageSize);
+    }
+    private async Task Last() =&gt; await bar!.TriggerActionAsync(NwSliderAction.ToMaximum);
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">InvertedAppearance</th><td><code>bool?</code></td></tr><tr><th scope="row">InvertedControls</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Maximum</th><td><code>int?</code></td></tr><tr><th scope="row">Minimum</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Number</th><td><code>int?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Orientation</th><td><code>NwOrientation?</code></td></tr><tr><th scope="row">PageStep</th><td><code>int?</code></td></tr><tr><th scope="row">SingleStep</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Tracking</th><td><code>bool?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ActionTriggered</th><td><code>EventCallback&lt;NwSliderAction&gt;</code></td></tr><tr><th scope="row">NumberChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">RangeChanged</th><td><code>EventCallback&lt;NwSliderRange&gt;</code></td></tr><tr><th scope="row">SliderMoved</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">SliderPressed</th><td><code>EventCallback</code></td></tr><tr><th scope="row">SliderReleased</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadSliderStateAsync</th><td><code>ValueTask&lt;NwSliderState&gt; ReadSliderStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetPositionAsync</th><td><code>ValueTask SetPositionAsync(int position)</code></td></tr><tr><th scope="row">SetRangeAsync</th><td><code>ValueTask SetRangeAsync(int min, int max)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetStepsAsync</th><td><code>ValueTask SetStepsAsync(int single, int page)</code></td></tr><tr><th scope="row">SetTrackingAsync</th><td><code>ValueTask SetTrackingAsync(bool tracking)</code></td></tr><tr><th scope="row">SetValueAsync</th><td><code>ValueTask SetValueAsync(int value)</code></td></tr><tr><th scope="row">TriggerActionAsync</th><td><code>ValueTask TriggerActionAsync(NwSliderAction action)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

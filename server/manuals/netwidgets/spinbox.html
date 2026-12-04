@@ -1,0 +1,39 @@
+<p>Enter or step through whole numbers. Use <code>NwSpinBox</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/SpinBox.webp" alt="Spin box in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Spin box</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Shipment quantity&lt;/h3&gt;
+    &lt;NwSpinBox Name=&quot;shipment-quantity&quot; @ref=&quot;quantity&quot; @bind-Number=&quot;units&quot; Minimum=&quot;0&quot; Maximum=&quot;24&quot; SingleStep=&quot;3&quot;
+               Wrapping=&quot;true&quot; Suffix=&quot; units&quot; SpecialValueText=&quot;Automatic&quot; KeyboardTracking=&quot;false&quot;
+               TextChanged=&quot;ShowText&quot; EditingFinished=&quot;Finish&quot; ButtonSymbols=&quot;NwSpinButtonSymbols.PlusMinus&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;shipment-value&quot;&gt;@units&lt;/output&gt;
+        &lt;output id=&quot;shipment-text&quot;&gt;@text&lt;/output&gt;
+        &lt;output id=&quot;shipment-edits&quot;&gt;@edits&lt;/output&gt;
+        &lt;button id=&quot;shipment-limit&quot; @onclick=&quot;Limit&quot;&gt;Limit quantity to 9&lt;/button&gt;
+        &lt;button id=&quot;shipment-inspect&quot; @onclick=&quot;Inspect&quot;&gt;Read quantity&lt;/button&gt;
+        &lt;output id=&quot;shipment-state&quot;&gt;@state&lt;/output&gt;
+    }
+    &lt;h3&gt;Hexadecimal offset&lt;/h3&gt;
+    &lt;NwSpinBox Name=&quot;hex-offset&quot; @bind-Number=&quot;offset&quot; DisplayIntegerBase=&quot;16&quot; Prefix=&quot;0x&quot;
+               Minimum=&quot;-4096&quot; Maximum=&quot;4096&quot; StepType=&quot;NwSpinStepType.AdaptiveDecimal&quot; /&gt;
+    @if (Interactive) { &lt;output id=&quot;hex-offset-value&quot;&gt;@offset&lt;/output&gt; }
+    &lt;h3&gt;Range limits&lt;/h3&gt;
+    &lt;label for=&quot;quantity-minimum&quot;&gt;Minimum&lt;/label&gt;
+    &lt;NwSpinBox id=&quot;quantity-minimum&quot; Name=&quot;quantityMinimum&quot; Minimum=&quot;0&quot; Maximum=&quot;9&quot; Number=&quot;0&quot; /&gt;
+    &lt;label for=&quot;quantity-maximum&quot;&gt;Maximum&lt;/label&gt;
+    &lt;NwSpinBox id=&quot;quantity-maximum&quot; Name=&quot;quantityMaximum&quot; Minimum=&quot;0&quot; Maximum=&quot;9&quot; Number=&quot;9&quot; /&gt;
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwSpinBox? quantity;
+    private int units = 6, edits, offset = 100;
+    private string text = &quot;&quot;, state = &quot;&quot;;
+    private void ShowText(string value) =&gt; text = value;
+    private void Finish() =&gt; edits++;
+    private async Task Limit() =&gt; await quantity!.SetRangeAsync(0,9);
+    private async Task Inspect()
+    {
+        var spin = await quantity!.ReadSpinStateAsync();
+        state = $&quot;{spin.Value} / {spin.Maximum} &#183; {spin.Text}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">ButtonSymbols</th><td><code>NwSpinButtonSymbols?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">DisplayIntegerBase</th><td><code>int?</code></td></tr><tr><th scope="row">KeyboardTracking</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Maximum</th><td><code>int?</code></td></tr><tr><th scope="row">Minimum</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Number</th><td><code>int?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Prefix</th><td><code>string</code></td></tr><tr><th scope="row">ReadOnly</th><td><code>bool?</code></td></tr><tr><th scope="row">SingleStep</th><td><code>int?</code></td></tr><tr><th scope="row">SpecialValueText</th><td><code>string</code></td></tr><tr><th scope="row">StepType</th><td><code>NwSpinStepType?</code></td></tr><tr><th scope="row">Suffix</th><td><code>string</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Wrapping</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">EditingFinished</th><td><code>EventCallback</code></td></tr><tr><th scope="row">NumberChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">TextChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadSpinStateAsync</th><td><code>ValueTask&lt;NwSpinBoxState&gt; ReadSpinStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetRangeAsync</th><td><code>ValueTask SetRangeAsync(int minimum, int maximum)</code></td></tr><tr><th scope="row">SetSingleStepAsync</th><td><code>ValueTask SetSingleStepAsync(int value)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetValueAsync</th><td><code>ValueTask SetValueAsync(int value)</code></td></tr><tr><th scope="row">SetWrappingAsync</th><td><code>ValueTask SetWrappingAsync(bool enabled)</code></td></tr><tr><th scope="row">StepByAsync</th><td><code>ValueTask StepByAsync(int count)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

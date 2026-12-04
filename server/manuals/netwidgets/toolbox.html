@@ -1,0 +1,45 @@
+<p>Expand a titled page to access its tools. Use <code>NwToolBox</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/ToolBox.webp" alt="Tool box in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Tool box</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Publication settings&quot;&gt;
+    &lt;h3&gt;Publication settings&lt;/h3&gt;
+    &lt;NwToolBox Name=&quot;publicationBox&quot; id=&quot;publication-box&quot; Children=&quot;items&quot; @bind-CurrentIndex=&quot;index&quot; @ref=&quot;box&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;toolbox-enable&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Toggle&quot; disabled=&quot;@detached&quot;&gt;@(enabled?&quot;Disable review&quot;:&quot;Enable review&quot;)&lt;/button&gt;
+            &lt;button id=&quot;toolbox-review&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Review&quot; disabled=&quot;@(detached || !enabled)&quot;&gt;Open review&lt;/button&gt;
+            &lt;button id=&quot;toolbox-detach&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Detach&quot;&gt;@(detached?&quot;Restore review&quot;:&quot;Remove review&quot;)&lt;/button&gt;
+            &lt;button id=&quot;toolbox-read&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Inspect&quot;&gt;Read sections&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;toolbox-index&quot;&gt;Section @(index+1)&lt;/output&gt;
+        &lt;output id=&quot;toolbox-state&quot;&gt;@snapshot&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwToolBox? box;
+    private int index=1;
+    private bool enabled=true,detached;
+    private string snapshot=&quot;&quot;;
+    private readonly NwNode[] items=[
+        Section(&quot;document&quot;,&quot;Document&quot;,&quot;Document title&quot;),Section(&quot;review&quot;,&quot;Review&quot;,&quot;Review note&quot;),Section(&quot;output&quot;,&quot;Output&quot;,&quot;Output file&quot;)];
+    private static NwNode Section(string name,string title,string label)=&gt;new(NwKind.LineEdit,name)
+        { Options=new NwOptions { [&quot;pageTitle&quot;]=title,[&quot;pageToolTip&quot;]=label,[&quot;accessibleName&quot;]=label } };
+    private Task Review()=&gt;box!.SetCurrentWidgetAsync(&quot;review&quot;).AsTask();
+    private async Task Toggle() { enabled=!enabled;await box!.SetItemEnabledAsync(1,enabled); }
+    private async Task Detach()
+    {
+        if (!detached) await box!.RemoveItemAsync(1);
+        else
+        {
+            await box!.InsertItemAsync(1,&quot;review&quot;,&quot;Review&quot;);
+            await box.SetItemToolTipAsync(1,&quot;Review note&quot;);
+            await box.SetItemEnabledAsync(1,enabled);
+        }
+        detached=!detached;
+    }
+    private async Task Inspect()
+    {
+        var s=await box!.ReadToolBoxStateAsync();
+        snapshot=$&quot;{s.CurrentWidget} &#183; {string.Join(&quot;, &quot;,s.Items.Select(item=&gt;item.Title))}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">CurrentIndex</th><td><code>int?</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CurrentChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">CurrentIndexChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AddItemAsync</th><td><code>ValueTask AddItemAsync(string pageName, string title)</code></td></tr><tr><th scope="row">InsertItemAsync</th><td><code>ValueTask InsertItemAsync(int index, string pageName, string title)</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadToolBoxStateAsync</th><td><code>ValueTask&lt;NwToolBoxState&gt; ReadToolBoxStateAsync()</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">RemoveItemAsync</th><td><code>ValueTask RemoveItemAsync(int index)</code></td></tr><tr><th scope="row">SetCurrentIndexAsync</th><td><code>ValueTask SetCurrentIndexAsync(int index)</code></td></tr><tr><th scope="row">SetCurrentWidgetAsync</th><td><code>ValueTask SetCurrentWidgetAsync(string pageName)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetItemEnabledAsync</th><td><code>ValueTask SetItemEnabledAsync(int index, bool enabled)</code></td></tr><tr><th scope="row">SetItemIconAsync</th><td><code>ValueTask SetItemIconAsync(int index, string icon)</code></td></tr><tr><th scope="row">SetItemTextAsync</th><td><code>ValueTask SetItemTextAsync(int index, string title)</code></td></tr><tr><th scope="row">SetItemToolTipAsync</th><td><code>ValueTask SetItemToolTipAsync(int index, string tooltip)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

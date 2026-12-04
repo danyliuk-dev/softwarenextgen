@@ -1,0 +1,52 @@
+<p>Toggle an option on or off. Use <code>NwCheckBox</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/CheckBox.webp" alt="Check box in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Check box</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Notification preferences&lt;/h3&gt;
+    &lt;NwCheckBox id=&quot;notify-summary&quot; Name=&quot;summary&quot; Text=&quot;Send daily summary&quot; IconSource=&quot;/label/trend.svg&quot; @bind-Checked=&quot;summary&quot; /&gt;
+    &lt;NwCheckBox id=&quot;notify-team&quot; Name=&quot;team&quot; Text=&quot;@(&quot;Notify &amp;team&quot;)&quot; @ref=&quot;team&quot;
+                Tristate=&quot;@threeStates&quot; @bind-CheckState=&quot;choice&quot; OnSignal=&quot;Record&quot;
+                Clicked=&quot;Clicked&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;notify-choice&quot;&gt;@choice&lt;/output&gt;
+        &lt;output id=&quot;notify-summary-state&quot;&gt;@(summary ? &quot;On&quot; : &quot;Off&quot;)&lt;/output&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;notify-mixed&quot; @onclick=&quot;Mixed&quot;&gt;Set partial&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;notify-clear&quot; @onclick=&quot;Clear&quot;&gt;Clear selection&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;notify-cycle&quot; @onclick=&quot;Cycle&quot;&gt;Click from C#&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;notify-mode&quot; @onclick=&quot;ChangeMode&quot;&gt;Switch to @(threeStates ? &quot;two&quot; : &quot;three&quot;) states&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;notify-inspect&quot; @onclick=&quot;Inspect&quot;&gt;Read state&lt;/button&gt;
+        &lt;output id=&quot;notify-inspection&quot;&gt;@snapshot&lt;/output&gt;
+        &lt;output id=&quot;notify-events&quot;&gt;@string.Join(&quot; &quot;, events)&lt;/output&gt;
+        &lt;output id=&quot;notify-clicks&quot;&gt;Clicks @clicks&lt;/output&gt;
+    }
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private bool summary = true, threeStates = true;
+    private NwCheckState choice = NwCheckState.PartiallyChecked;
+    private NwCheckBox? team;
+    private int clicks;
+    private string snapshot = &quot;&quot;;
+    private readonly List&lt;string&gt; events = [];
+
+    private void Clicked(bool value) =&gt; clicks++;
+    private async Task Mixed() =&gt; await team!.SetCheckStateAsync(NwCheckState.PartiallyChecked);
+    private async Task Clear() =&gt; await team!.SetCheckedAsync(false);
+    private async Task Cycle() =&gt; await team!.ClickAsync();
+    private void ChangeMode() =&gt; threeStates = !threeStates;
+    private async Task Inspect()
+    {
+        var state = await team!.ReadCheckBoxStateAsync();
+        var size = await team.SizeHintAsync();
+        snapshot = $&quot;{state.CheckState} &#183; {(state.Checked ? &quot;On&quot; : &quot;Off&quot;)} &#183; {(state.Tristate ? &quot;Three states&quot; : &quot;Two states&quot;)} &#183; {size.Width} &#215; {size.Height}&quot;;
+    }
+    private void Record(NwSignal e)
+    {
+        if (e.Signal == &quot;pressed&quot;) events.Clear();
+        if (e.Signal is &quot;pressed&quot; or &quot;released&quot; or &quot;clicked&quot; or &quot;toggled&quot; or &quot;checkStateChanged&quot;)
+        {
+            if (events.Count &gt;= 10) events.RemoveAt(0);
+            events.Add(e.Signal);
+        }
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Checked</th><td><code>bool?</code></td></tr><tr><th scope="row">CheckState</th><td><code>NwCheckState?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">IconSize</th><td><code>NwCheckBoxSize</code></td></tr><tr><th scope="row">IconSource</th><td><code>string</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Tristate</th><td><code>bool?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CheckedChanged</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">CheckStateChanged</th><td><code>EventCallback&lt;NwCheckState&gt;</code></td></tr><tr><th scope="row">Clicked</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Pressed</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Released</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Toggled</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AnimateClickAsync</th><td><code>ValueTask AnimateClickAsync()</code></td></tr><tr><th scope="row">ClickAsync</th><td><code>ValueTask ClickAsync()</code></td></tr><tr><th scope="row">MinimumSizeHintAsync</th><td><code>ValueTask&lt;NwCheckBoxSize&gt; MinimumSizeHintAsync()</code></td></tr><tr><th scope="row">ReadCheckBoxStateAsync</th><td><code>ValueTask&lt;NwCheckBoxState&gt; ReadCheckBoxStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCheckedAsync</th><td><code>ValueTask SetCheckedAsync(bool value)</code></td></tr><tr><th scope="row">SetCheckStateAsync</th><td><code>ValueTask SetCheckStateAsync(NwCheckState state)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetDownAsync</th><td><code>ValueTask SetDownAsync(bool down)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTextAsync</th><td><code>ValueTask SetTextAsync(string text)</code></td></tr><tr><th scope="row">SetTristateAsync</th><td><code>ValueTask SetTristateAsync(bool enabled)</code></td></tr><tr><th scope="row">SizeHintAsync</th><td><code>ValueTask&lt;NwCheckBoxSize&gt; SizeHintAsync()</code></td></tr><tr><th scope="row">ToggleAsync</th><td><code>ValueTask ToggleAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

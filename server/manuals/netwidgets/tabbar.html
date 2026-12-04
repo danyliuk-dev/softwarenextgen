@@ -1,0 +1,46 @@
+<p>Choose an item from a strip of tabs. Use <code>NwTabBar</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/TabBar.webp" alt="Tab bar in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Tab bar</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Tab bar example&quot;&gt;
+    &lt;h3&gt;Open documents&lt;/h3&gt;
+    &lt;NwTabBar id=&quot;document-tabs&quot; Name=&quot;documents&quot; aria-label=&quot;Open documents&quot; Tabs=&quot;documents&quot; CurrentIndex=&quot;0&quot;
+              Movable=&quot;true&quot; TabsClosable=&quot;closable&quot; SelectionBehaviorOnRemove=&quot;NwTabRemovalBehavior.Previous&quot;
+              CurrentIndexChanged=&quot;Current&quot; TabMoved=&quot;Moved&quot; TabCloseRequested=&quot;RequestClose&quot; @ref=&quot;bar&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;tabs-move&quot; @onclick=&quot;MoveFirst&quot;&gt;Move first tab to end&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;tabs-insert&quot; @onclick=&quot;Insert&quot;&gt;Insert draft&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;tabs-read&quot; @onclick=&quot;Inspect&quot;&gt;Inspect active document&lt;/button&gt;
+            &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;tabs-closable&quot; @bind=&quot;closable&quot; /&gt; Show close buttons&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;tabs-current&quot;&gt;@current&lt;/output&gt;
+        &lt;output id=&quot;tabs-event&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwTabBar? bar;
+    private int current;
+    private bool closable = true;
+    private string status = &quot;&quot;;
+    private readonly NwTab[] documents = [
+        new(&quot;&amp;Notes&quot;, Data:&quot;design&quot;), new(&quot;Build&quot;, Enabled:false), new(&quot;Internal&quot;, Visible:false),
+        new(&quot;Notes&quot;, Tooltip:&quot;Release notes&quot;, Data:&quot;release&quot;)];
+    private void Current(int index) =&gt; current = index;
+    private void Moved(NwTabMove move) =&gt; status = $&quot;Moved {move.From} to {move.To}&quot;;
+    private async Task RequestClose(int index)
+    {
+        await bar!.RemoveTabAsync(index);
+        status = $&quot;Closed {index}&quot;;
+    }
+    private async Task MoveFirst()
+    {
+        var state = await bar!.ReadTabBarStateAsync();
+        await bar.MoveTabAsync(0,state.Tabs.Length-1);
+    }
+    private Task Insert() =&gt; bar!.InsertTabAsync(0,new NwTab(&quot;Draft&quot;, Data:&quot;draft&quot;)).AsTask();
+    private async Task Inspect()
+    {
+        var state = await bar!.ReadTabBarStateAsync();
+        status = state.CurrentIndex &gt;= 0 ? $&quot;{state.CurrentIndex} &#183; {state.Tabs[state.CurrentIndex].Data}&quot; : &quot;No document&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">AutoHide</th><td><code>bool?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CurrentIndex</th><td><code>int?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Movable</th><td><code>bool?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SelectionBehaviorOnRemove</th><td><code>NwTabRemovalBehavior?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Tabs</th><td><code>IReadOnlyList&lt;NwTab&gt;</code></td></tr><tr><th scope="row">TabsClosable</th><td><code>bool?</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CurrentIndexChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">TabBarClicked</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">TabBarDoubleClicked</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">TabCloseRequested</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">TabMoved</th><td><code>EventCallback&lt;NwTabMove&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">InsertTabAsync</th><td><code>ValueTask InsertTabAsync(int index, NwTab tab)</code></td></tr><tr><th scope="row">MoveTabAsync</th><td><code>ValueTask MoveTabAsync(int from, int to)</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadTabBarStateAsync</th><td><code>ValueTask&lt;NwTabBarState&gt; ReadTabBarStateAsync()</code></td></tr><tr><th scope="row">RemoveTabAsync</th><td><code>ValueTask RemoveTabAsync(int index)</code></td></tr><tr><th scope="row">SetCurrentIndexAsync</th><td><code>ValueTask SetCurrentIndexAsync(int index)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTabEnabledAsync</th><td><code>ValueTask SetTabEnabledAsync(int index, bool enabled)</code></td></tr><tr><th scope="row">SetTabTextAsync</th><td><code>ValueTask SetTabTextAsync(int index, string title)</code></td></tr><tr><th scope="row">SetTabVisibleAsync</th><td><code>ValueTask SetTabVisibleAsync(int index, bool visible)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

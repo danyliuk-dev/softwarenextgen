@@ -1,0 +1,51 @@
+<p>Show one page of widgets at a time. Use <code>NwStackedWidget</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/StackedWidget.webp" alt="Page stack in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Page stack</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Print workflow&quot;&gt;
+    &lt;h3&gt;Print workflow&lt;/h3&gt;
+    &lt;NwStackedWidget Name=&quot;printStack&quot; id=&quot;print-stack&quot; Children=&quot;pages&quot; @bind-CurrentIndex=&quot;index&quot;
+                     CurrentChanged=&quot;Changed&quot; WidgetRemoved=&quot;Removed&quot; WidgetAdded=&quot;Added&quot; @ref=&quot;stack&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;stack-first&quot; @onclick=&quot;First&quot;&gt;First page&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;stack-review&quot; @onclick=&quot;Review&quot;&gt;Open review&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;stack-remove&quot; @onclick=&quot;Remove&quot; disabled=&quot;@(removed.Count==pages.Length)&quot;&gt;Remove current page&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;stack-restore&quot; @onclick=&quot;Restore&quot; disabled=&quot;@(removed.Count==0)&quot;&gt;Restore page at start&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;stack-read&quot; @onclick=&quot;Inspect&quot;&gt;Read stack&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;stack-index&quot;&gt;@index&lt;/output&gt;
+        &lt;output id=&quot;stack-change&quot;&gt;@change&lt;/output&gt;
+        &lt;output id=&quot;stack-membership&quot;&gt;@membership&lt;/output&gt;
+        &lt;output id=&quot;stack-state&quot;&gt;@snapshot&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwStackedWidget? stack;
+    private int index=1;
+    private string snapshot=&quot;&quot;,change=&quot;&quot;,membership=&quot;&quot;;
+    private readonly Stack&lt;string&gt; removed=new();
+    private readonly NwNode[] pages=[
+        new(NwKind.LineEdit,&quot;printTitle&quot;){ Value=&quot;Proof copy&quot;,Options=new NwOptions { [&quot;accessibleName&quot;]=&quot;Print title&quot; } },
+        new(NwKind.LineEdit,&quot;reviewer&quot;){ Value=&quot;Editor&quot;,Options=new NwOptions { [&quot;accessibleName&quot;]=&quot;Reviewer&quot; } },
+        new(NwKind.Label,&quot;finalProof&quot;){ Text=&quot;Ready to print&quot; }];
+    private Task First()=&gt;stack!.SetCurrentIndexAsync(0).AsTask();
+    private Task Review()=&gt;stack!.SetCurrentWidgetAsync(&quot;reviewer&quot;).AsTask();
+    private void Changed(int i)=&gt;change=$&quot;Current {i}&quot;;
+    private void Added(int i)=&gt;membership=$&quot;Added {i}&quot;;
+    private void Removed(int i)=&gt;membership=$&quot;Removed {i}&quot;;
+    private async Task Remove()
+    {
+        if ((await stack!.ReadStackStateAsync()).CurrentWidget is not { } name) return;
+        await stack.RemoveWidgetAsync(name);
+        removed.Push(name);
+    }
+    private async Task Restore()
+    {
+        if (removed.TryPop(out var name)) await stack!.InsertWidgetAsync(0,name);
+    }
+    private async Task Inspect()
+    {
+        var s=await stack!.ReadStackStateAsync();
+        snapshot=$&quot;{s.CurrentWidget ?? &quot;Empty&quot;} &#183; {s.Pages.Length} pages&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">CurrentIndex</th><td><code>int?</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CurrentChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">CurrentIndexChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">WidgetAdded</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">WidgetRemoved</th><td><code>EventCallback&lt;int&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AddWidgetAsync</th><td><code>ValueTask AddWidgetAsync(string pageName)</code></td></tr><tr><th scope="row">InsertWidgetAsync</th><td><code>ValueTask InsertWidgetAsync(int index, string pageName)</code></td></tr><tr><th scope="row">ReadStackStateAsync</th><td><code>ValueTask&lt;NwStackedWidgetState&gt; ReadStackStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">RemoveWidgetAsync</th><td><code>ValueTask RemoveWidgetAsync(string pageName)</code></td></tr><tr><th scope="row">SetCurrentIndexAsync</th><td><code>ValueTask SetCurrentIndexAsync(int index)</code></td></tr><tr><th scope="row">SetCurrentWidgetAsync</th><td><code>ValueTask SetCurrentWidgetAsync(string pageName)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

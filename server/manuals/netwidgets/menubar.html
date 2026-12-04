@@ -1,0 +1,35 @@
+<p>Select commands from named menus. Use <code>NwMenuBar</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/MenuBar.webp" alt="Menu bar in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Menu bar</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Menu bar example&quot;&gt;
+    &lt;h3&gt;Editor commands&lt;/h3&gt;
+    &lt;NwMenuBar Name=&quot;editorCommands&quot; aria-label=&quot;Editor commands&quot; @ref=&quot;bar&quot; Actions=&quot;actions&quot;
+               Hovered=&quot;Highlight&quot; Triggered=&quot;Choose&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;bar-open&quot; @onclick=&quot;OpenView&quot;&gt;Open View menu&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;bar-direction&quot; @onclick=&quot;Direction&quot;&gt;Switch reading direction&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;bar-highlight&quot;&gt;@highlight&lt;/output&gt;
+        &lt;output id=&quot;bar-choice&quot; aria-live=&quot;polite&quot;&gt;@choice&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwMenuBar? bar;
+    private bool rtl;
+    private string highlight = &quot;&quot;, choice = &quot;&quot;;
+    private readonly NwMenuAction[] actions = [
+        new(&quot;file&quot;,&quot;&amp;File&quot;,Children:[new(&quot;open&quot;,&quot;Open&quot;),new(&quot;recent&quot;,&quot;Recent&quot;,Children:[new(&quot;notes&quot;,&quot;Notes&quot;)])]),
+        new(&quot;tools&quot;,&quot;Tools&quot;,Enabled:false),new(&quot;secret&quot;,&quot;Internal&quot;,Visible:false),
+        new(&quot;view&quot;,&quot;&amp;View&quot;,Children:[new(&quot;preview&quot;,&quot;Open&quot;),new(&quot;&quot;,&quot;&quot;,Separator:true),new(&quot;grid&quot;,&quot;Show grid&quot;,Checked:false)]),
+        new(&quot;help&quot;,&quot;Help&quot;)];
+    private void Highlight(NwMenuSelection action) =&gt; highlight = $&quot;Highlighted: {action.Id}&quot;;
+    private void Choose(NwMenuSelection action) =&gt;
+        choice = $&quot;{action.Id} &#183; {string.Join(&quot; / &quot;,action.Path)}&quot; + (action.Checked is bool value ? $&quot; &#183; {(value ? &quot;on&quot; : &quot;off&quot;)}&quot; : &quot;&quot;);
+    private Task OpenView() =&gt; bar!.OpenMenuAsync(&quot;view&quot;).AsTask();
+    private async Task Direction()
+    {
+        rtl = !rtl;
+        await bar!.SetLayoutDirectionAsync(rtl ? &quot;rtl&quot; : &quot;ltr&quot;);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Actions</th><td><code>IReadOnlyList&lt;NwMenuAction&gt;</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Hovered</th><td><code>EventCallback&lt;NwMenuSelection&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Triggered</th><td><code>EventCallback&lt;NwMenuSelection&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CloseAsync</th><td><code>ValueTask CloseAsync()</code></td></tr><tr><th scope="row">OpenMenuAsync</th><td><code>ValueTask OpenMenuAsync(string id)</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetActionCheckedAsync</th><td><code>ValueTask SetActionCheckedAsync(string id, bool value)</code></td></tr><tr><th scope="row">SetActionEnabledAsync</th><td><code>ValueTask SetActionEnabledAsync(string id, bool enabled)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

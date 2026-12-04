@@ -1,0 +1,51 @@
+<p>Display tabular data as rows and columns. Use <code>NwTableWidget</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/TableWidget.webp" alt="Item table in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Item table</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Item table example&quot;&gt;
+    &lt;h3&gt;Parts inventory&lt;/h3&gt;
+    &lt;NwTableWidget id=&quot;parts-inventory&quot; Name=&quot;inventory&quot; @ref=&quot;table&quot; Model=&quot;parts&quot; ItemRoles=&quot;roles&quot;
+                   Editable=&quot;true&quot; SortingEnabled=&quot;true&quot; ShowGrid=&quot;true&quot; WordWrap=&quot;true&quot;
+                   CurrentCellChanged=&quot;Current&quot; CellChanged=&quot;Changed&quot; SelectionChanged=&quot;Selected&quot; CellActivated=&quot;Activate&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;inventory-locate&quot; @onclick=&quot;Locate&quot;&gt;Select bolt stock&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;inventory-restock&quot; @onclick=&quot;Restock&quot;&gt;Restock bolts&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;inventory-read&quot; @onclick=&quot;Inspect&quot;&gt;Inspect bolt stock&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;inventory-detach&quot; @onclick=&quot;ToggleItem&quot;&gt;@(detached == null ? &quot;Remove bolt stock&quot; : &quot;Restore bolt stock&quot;)&lt;/button&gt;
+        &lt;output id=&quot;inventory-current&quot;&gt;@current&lt;/output&gt;
+        &lt;output id=&quot;inventory-selection&quot;&gt;@selection&lt;/output&gt;
+        &lt;output id=&quot;inventory-change&quot;&gt;@change&lt;/output&gt;
+        &lt;output id=&quot;inventory-status&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+&lt;DenseTableExample ItemTable=&quot;true&quot; /&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwTableWidget? table;
+    private readonly NwTableModel parts = new([&quot;Part&quot;, &quot;In stock&quot;], [
+        new(&quot;washer&quot;, [&quot;Washer&quot;,&quot;8&quot;]), new(&quot;bolt&quot;, [&quot;Bolt&quot;,&quot;8&quot;])]);
+    private readonly NwTableItemRoles[] roles = [
+        new(&quot;washer&quot;,0,ReadOnly:true), new(&quot;bolt&quot;,0,ReadOnly:true),
+        new(&quot;washer&quot;,1,&quot;W-12&quot;), new(&quot;bolt&quot;,1,&quot;B-04&quot;)];
+    private string current = &quot;&quot;, selection = &quot;&quot;, change = &quot;&quot;, status = &quot;&quot;;
+    private NwTableWidgetItem? detached;
+    private async Task ToggleItem()
+    {
+        if (detached == null) detached = await table!.TakeItemAsync(&quot;bolt&quot;,1);
+        else
+        {
+            await table!.SetItemAsync(&quot;bolt&quot;,1,detached.Text,detached.Data,detached.ReadOnly);
+            detached = null;
+        }
+    }
+    private void Current(NwTableCell cell) =&gt; current = $&quot;{cell.RowId} / {cell.Column}&quot;;
+    private void Selected(NwTableCell[] cells) =&gt; selection = $&quot;{cells.Length} selected&quot;;
+    private void Changed(NwTableCell cell) =&gt; change = $&quot;{cell.Data} &#183; {cell.Text}&quot;;
+    private void Activate(NwTableCell cell) =&gt; status = $&quot;Activated {cell.RowId}&quot;;
+    private Task Locate() =&gt; table!.SetCurrentCellAsync(&quot;bolt&quot;,1).AsTask();
+    private Task Restock() =&gt; table!.SetCellTextAsync(&quot;bolt&quot;,1,&quot;24&quot;).AsTask();
+    private async Task Inspect()
+    {
+        var item = await table!.ReadItemAsync(&quot;bolt&quot;,1);
+        var state = await table.ReadTableStateAsync();
+        status = $&quot;{item?.Data} &#183; {item?.Text} &#183; row {(item?.Row + 1)} &#183; {state.Selection.Length} selected&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Editable</th><td><code>bool?</code></td></tr><tr><th scope="row">ItemRoles</th><td><code>IReadOnlyList&lt;NwTableItemRoles&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Model</th><td><code>NwTableModel</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SelectionBehavior</th><td><code>NwTableSelectionBehavior?</code></td></tr><tr><th scope="row">SelectionMode</th><td><code>NwTableSelectionMode?</code></td></tr><tr><th scope="row">ShowGrid</th><td><code>bool?</code></td></tr><tr><th scope="row">SortingEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">WordWrap</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CellActivated</th><td><code>EventCallback&lt;NwTableCell&gt;</code></td></tr><tr><th scope="row">CellChanged</th><td><code>EventCallback&lt;NwTableCell&gt;</code></td></tr><tr><th scope="row">CellClicked</th><td><code>EventCallback&lt;NwTableCell&gt;</code></td></tr><tr><th scope="row">CellDoubleClicked</th><td><code>EventCallback&lt;NwTableCell&gt;</code></td></tr><tr><th scope="row">CurrentCellChanged</th><td><code>EventCallback&lt;NwTableCell&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">SelectionChanged</th><td><code>EventCallback&lt;NwTableCell[]&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadItemAsync</th><td><code>ValueTask&lt;NwTableWidgetItem&gt; ReadItemAsync(string rowId, int column)</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadTableStateAsync</th><td><code>ValueTask&lt;NwTableViewState&gt; ReadTableStateAsync()</code></td></tr><tr><th scope="row">SetCellTextAsync</th><td><code>ValueTask SetCellTextAsync(string rowId, int column, string text)</code></td></tr><tr><th scope="row">SetCurrentCellAsync</th><td><code>ValueTask SetCurrentCellAsync(string rowId, int column)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetItemAsync</th><td><code>ValueTask SetItemAsync(string rowId, int column, string text, object data, bool readOnly)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSelectionAsync</th><td><code>ValueTask SetSelectionAsync(NwTableIndex[] cells)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">TakeItemAsync</th><td><code>ValueTask&lt;NwTableWidgetItem&gt; TakeItemAsync(string rowId, int column)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

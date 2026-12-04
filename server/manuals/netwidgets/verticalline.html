@@ -1,0 +1,34 @@
+<p>Separate content with a vertical rule. Use <code>NwVerticalLine</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/VerticalLine.webp" alt="Vertical line in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Vertical line</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Vertical separator example&quot;&gt;
+    &lt;h3&gt;Column divider&lt;/h3&gt;
+    &lt;div class=&quot;column-divider-preview&quot;&gt;
+        &lt;span&gt;Source&lt;/span&gt;
+        &lt;NwVerticalLine Name=&quot;columnDivider&quot; id=&quot;column-divider&quot; aria-label=&quot;Column divider&quot;
+                        FrameShadow=&quot;NwFrameShadow.Sunken&quot; LineWidth=&quot;2&quot; MidLineWidth=&quot;1&quot; @ref=&quot;divider&quot; /&gt;
+        &lt;span&gt;Preview&lt;/span&gt;
+    &lt;/div&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;label&gt;Frame shadow
+                &lt;select id=&quot;column-shadow&quot; @bind=&quot;shadow&quot; @bind:after=&quot;Apply&quot;&gt;
+                    @foreach (var value in Enum.GetValues&lt;NwFrameShadow&gt;()) { &lt;option value=&quot;@value&quot;&gt;@value&lt;/option&gt; }
+                &lt;/select&gt;
+            &lt;/label&gt;
+            &lt;label&gt;Line width &lt;input id=&quot;column-edge&quot; type=&quot;number&quot; min=&quot;0&quot; @bind=&quot;edge&quot; @bind:after=&quot;Apply&quot; /&gt;&lt;/label&gt;
+            &lt;label&gt;Middle width &lt;input id=&quot;column-middle&quot; type=&quot;number&quot; min=&quot;0&quot; @bind=&quot;middle&quot; @bind:after=&quot;Apply&quot; /&gt;&lt;/label&gt;
+        &lt;/div&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwVerticalLine? divider;
+    private NwFrameShadow shadow = NwFrameShadow.Sunken;
+    private int edge = 2, middle = 1;
+    private async Task Apply()
+    {
+        edge = Math.Max(0,edge);
+        middle = Math.Max(0,middle);
+        await divider!.SetFrameAsync(shadow,edge,middle);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">FrameShadow</th><td><code>NwFrameShadow?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">LineWidth</th><td><code>int?</code></td></tr><tr><th scope="row">MidLineWidth</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetFrameAsync</th><td><code>ValueTask SetFrameAsync(NwFrameShadow shadow, int lineWidth, int midLineWidth)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

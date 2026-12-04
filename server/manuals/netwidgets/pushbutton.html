@@ -1,0 +1,48 @@
+<p>Trigger an action when clicked. Use <code>NwPushButton</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/PushButton.webp" alt="Button in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Button</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Review controls&lt;/h3&gt;
+    &lt;NwPushButton @ref=&quot;pin&quot; id=&quot;review-pin&quot; Name=&quot;pin&quot; Text=&quot;@(&quot;&amp;Pin review&quot;)&quot; Checkable=&quot;true&quot;
+                  @bind-Checked=&quot;pinned&quot; Flat=&quot;flat&quot; OnSignal=&quot;Record&quot; Clicked=&quot;CountClick&quot;
+                  IconSource=&quot;/label/trend.svg&quot; /&gt;
+    &lt;NwPushButton @ref=&quot;actions&quot; id=&quot;review-actions&quot; Name=&quot;actions&quot; Text=&quot;Review actions&quot;
+                  MenuItems=&quot;@items&quot; MenuTriggered=&quot;SelectAction&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;review-pin-state&quot;&gt;@(pinned ? &quot;Pinned&quot; : &quot;Unpinned&quot;) &#183; Clicks @clicks&lt;/output&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;review-toggle&quot; @onclick=&quot;Toggle&quot;&gt;Toggle from C#&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;review-animate&quot; @onclick=&quot;Animate&quot;&gt;Animate click&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;review-flat&quot; @onclick=&quot;ChangeFlat&quot;&gt;@(flat ? &quot;Show border&quot; : &quot;Use flat button&quot;)&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;review-menu&quot; @onclick=&quot;OpenMenu&quot;&gt;Open actions from C#&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;review-read&quot; @onclick=&quot;Inspect&quot;&gt;Read state&lt;/button&gt;
+        &lt;output id=&quot;review-inspection&quot;&gt;@inspection&lt;/output&gt;
+        &lt;output id=&quot;review-events&quot;&gt;@string.Join(&quot; &quot;, events)&lt;/output&gt;
+        &lt;output id=&quot;review-action&quot;&gt;@selected&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private readonly string[] items = [&quot;Approve&quot;, &quot;Request changes&quot;];
+    private readonly List&lt;string&gt; events = [];
+    private NwPushButton? pin, actions;
+    private bool pinned, flat;
+    private int clicks;
+    private string selected = &quot;&quot;, inspection = &quot;&quot;;
+    private void CountClick(NwSignal e) =&gt; clicks++;
+    private void SelectAction(string action) =&gt; selected = action;
+    private void ChangeFlat() =&gt; flat = !flat;
+    private async Task Toggle() =&gt; await pin!.ToggleAsync();
+    private async Task Animate() =&gt; await pin!.AnimateClickAsync();
+    private async Task OpenMenu() =&gt; await actions!.ShowMenuAsync();
+    private async Task Inspect()
+    {
+        var state = await pin!.ReadButtonStateAsync();
+        var size = await pin.SizeHintAsync();
+        inspection = $&quot;{(state.Checked ? &quot;Pinned&quot; : &quot;Unpinned&quot;)} &#183; {(state.Flat ? &quot;Flat&quot; : &quot;Raised&quot;)} &#183; {size.Width} &#215; {size.Height}&quot;;
+    }
+    private void Record(NwSignal e)
+    {
+        if (e.Signal==&quot;pressed&quot;) events.Clear();
+        if (events.Count&gt;=8) events.RemoveAt(0);
+        events.Add(e.Signal);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">AutoDefault</th><td><code>bool?</code></td></tr><tr><th scope="row">AutoExclusive</th><td><code>bool?</code></td></tr><tr><th scope="row">AutoRepeat</th><td><code>bool?</code></td></tr><tr><th scope="row">AutoRepeatDelay</th><td><code>int?</code></td></tr><tr><th scope="row">AutoRepeatInterval</th><td><code>int?</code></td></tr><tr><th scope="row">Checkable</th><td><code>bool?</code></td></tr><tr><th scope="row">Checked</th><td><code>bool?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Default</th><td><code>bool?</code></td></tr><tr><th scope="row">Down</th><td><code>bool?</code></td></tr><tr><th scope="row">Flat</th><td><code>bool?</code></td></tr><tr><th scope="row">IconSize</th><td><code>NwButtonSize</code></td></tr><tr><th scope="row">IconSource</th><td><code>string</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">MenuItems</th><td><code>IReadOnlyList&lt;string&gt;</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Shortcut</th><td><code>string</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CheckedChanged</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">Clicked</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">MenuTriggered</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Pressed</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Released</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Toggled</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AnimateClickAsync</th><td><code>ValueTask AnimateClickAsync()</code></td></tr><tr><th scope="row">ClickAsync</th><td><code>ValueTask ClickAsync()</code></td></tr><tr><th scope="row">MinimumSizeHintAsync</th><td><code>ValueTask&lt;NwButtonSize&gt; MinimumSizeHintAsync()</code></td></tr><tr><th scope="row">ReadButtonStateAsync</th><td><code>ValueTask&lt;NwPushButtonState&gt; ReadButtonStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCheckedAsync</th><td><code>ValueTask SetCheckedAsync(bool value)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetDownAsync</th><td><code>ValueTask SetDownAsync(bool down)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTextAsync</th><td><code>ValueTask SetTextAsync(string text)</code></td></tr><tr><th scope="row">ShowMenuAsync</th><td><code>ValueTask ShowMenuAsync()</code></td></tr><tr><th scope="row">SizeHintAsync</th><td><code>ValueTask&lt;NwButtonSize&gt; SizeHintAsync()</code></td></tr><tr><th scope="row">ToggleAsync</th><td><code>ValueTask ToggleAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

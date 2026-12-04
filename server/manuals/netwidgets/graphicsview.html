@@ -1,0 +1,35 @@
+<p>View shapes with pointer panning and wheel zoom. Use <code>NwGraphicsView</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/GraphicsView.webp" alt="Graphics view in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Graphics view</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Graphics view example&quot;&gt;
+    &lt;h3&gt;Floor plan&lt;/h3&gt;
+    &lt;NwGraphicsView Name=&quot;floorPlan&quot; id=&quot;floor-plan&quot; aria-label=&quot;Room and inspection point&quot; @ref=&quot;view&quot;
+                    Items=&quot;items&quot; DragMode=&quot;@(pan ? NwGraphicsDragMode.ScrollHandDrag : NwGraphicsDragMode.None)&quot; ZoomUnderMouse=&quot;true&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;scene-fit&quot; @onclick=&quot;Fit&quot;&gt;Fit drawing&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;scene-reset&quot; @onclick=&quot;Reset&quot;&gt;Reset view&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;scene-switch&quot; @onclick=&quot;Toggle&quot;&gt;Toggle extension&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;scene-inspect&quot; @onclick=&quot;Inspect&quot;&gt;Inspect view&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;scene-pan&quot; type=&quot;checkbox&quot; @bind=&quot;pan&quot; /&gt; Allow panning&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;scene-state&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwGraphicsView? view;
+    private bool pan = true;
+    private string status = &quot;&quot;;
+    private static readonly NwGraphicsItem[] room = [new NwGraphicsRect(30,20,120,80),new NwGraphicsCircle(60,55,10),new NwGraphicsLine(90,20,90,85)];
+    private static readonly NwGraphicsItem[] extended = [..room,new NwGraphicsRect(150,20,90,80)];
+    private IReadOnlyList&lt;NwGraphicsItem&gt; items = room;
+    private void Toggle() =&gt; items = ReferenceEquals(items,room) ? extended : room;
+    private Task Fit() =&gt; view!.FitInViewAsync().AsTask();
+    private Task Reset() =&gt; view!.ResetTransformAsync().AsTask();
+    private async Task Inspect()
+    {
+        var state = await view!.ReadViewStateAsync();
+        var center = state.MapToScene(180,90);
+        status = FormattableString.Invariant($&quot;{state.ItemCount} items &#183; zoom {state.Scale:F2} &#183; center ({center.X:F1}, {center.Y:F1})&quot;);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">DragMode</th><td><code>NwGraphicsDragMode?</code></td></tr><tr><th scope="row">Items</th><td><code>IReadOnlyList&lt;NwGraphicsItem&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">ZoomUnderMouse</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">FitInViewAsync</th><td><code>ValueTask FitInViewAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadViewStateAsync</th><td><code>ValueTask&lt;NwGraphicsViewState&gt; ReadViewStateAsync()</code></td></tr><tr><th scope="row">ResetTransformAsync</th><td><code>ValueTask ResetTransformAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetItemsAsync</th><td><code>ValueTask SetItemsAsync(IReadOnlyList&lt;NwGraphicsItem&gt; items)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTransformAsync</th><td><code>ValueTask SetTransformAsync(double scale, double offsetX, double offsetY)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

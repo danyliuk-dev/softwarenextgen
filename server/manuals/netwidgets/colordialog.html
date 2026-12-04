@@ -1,0 +1,36 @@
+<p>Open the browser color chooser. Use <code>NwColorDialog</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/ColorDialog.webp" alt="Color picker in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Color picker</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Color dialog example&quot;&gt;
+    &lt;h3&gt;Annotation color&lt;/h3&gt;
+    &lt;NwColorDialog Name=&quot;annotationColor&quot; id=&quot;annotation-color&quot; aria-label=&quot;Annotation color&quot; @ref=&quot;picker&quot;
+                   Value=&quot;#80336699&quot; ShowAlphaChannel=&quot;alpha&quot; NoButtons=&quot;live&quot;
+                   CurrentColorChanged=&quot;Preview&quot; ColorSelected=&quot;Select&quot; Finished=&quot;Finish&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;color-open&quot; @onclick=&quot;Open&quot;&gt;Choose color&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;color-reset&quot; @onclick=&quot;Reset&quot;&gt;Restore blue&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;color-inspect&quot; @onclick=&quot;Inspect&quot;&gt;Inspect selection&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;color-alpha&quot; type=&quot;checkbox&quot; @bind=&quot;alpha&quot; /&gt; Edit opacity&lt;/label&gt;
+            &lt;label&gt;&lt;input id=&quot;color-live&quot; type=&quot;checkbox&quot; @bind=&quot;live&quot; /&gt; Hide dialog buttons&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;color-preview&quot;&gt;Current: @current&lt;/output&gt;
+        &lt;output id=&quot;color-selection&quot;&gt;Last accepted: @selected&lt;/output&gt;
+        &lt;output id=&quot;color-result&quot; aria-live=&quot;polite&quot;&gt;@result&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwColorDialog? picker;
+    private bool alpha = true, live;
+    private string current = &quot;#80336699&quot;, selected = &quot;none&quot;, result = &quot;&quot;;
+    private void Preview(string color) =&gt; current = color;
+    private void Select(string color) =&gt; selected = color;
+    private void Finish(int code) =&gt; result = code == 1 ? &quot;Accepted&quot; : &quot;Cancelled&quot;;
+    private Task Open() =&gt; picker!.OpenAsync().AsTask();
+    private Task Reset() =&gt; picker!.SetCurrentColorAsync(&quot;#80336699&quot;).AsTask();
+    private async Task Inspect()
+    {
+        var state = await picker!.ReadColorStateAsync();
+        result = $&quot;{state.CurrentColor} &#183; {state.SelectedColor ?? &quot;none&quot;}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">NoButtons</th><td><code>bool?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">ShowAlphaChannel</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Accepted</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ColorSelected</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">CurrentColorChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">Finished</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Rejected</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AcceptAsync</th><td><code>ValueTask AcceptAsync()</code></td></tr><tr><th scope="row">OpenAsync</th><td><code>ValueTask OpenAsync()</code></td></tr><tr><th scope="row">ReadColorStateAsync</th><td><code>ValueTask&lt;NwColorDialogState&gt; ReadColorStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">RejectAsync</th><td><code>ValueTask RejectAsync()</code></td></tr><tr><th scope="row">SetCurrentColorAsync</th><td><code>ValueTask SetCurrentColorAsync(string color)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

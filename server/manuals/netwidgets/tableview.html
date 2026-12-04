@@ -1,0 +1,35 @@
+<p>Display records in rows and columns. Use <code>NwTableView</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/TableView.webp" alt="Table in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Table</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Review queue&lt;/h3&gt;
+    &lt;NwTableView @ref=&quot;table&quot; Name=&quot;queue&quot; id=&quot;review-queue&quot; Model=&quot;model&quot; Editable=&quot;true&quot; ShowGrid=&quot;true&quot; WordWrap=&quot;true&quot;
+                 SortingEnabled=&quot;true&quot; SelectionMode=&quot;NwTableSelectionMode.Extended&quot;
+                 CurrentCellChanged=&quot;Current&quot; CellChanged=&quot;Edited&quot; SelectionChanged=&quot;Selected&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;queue-select&quot; @onclick=&quot;Select&quot;&gt;Select release status&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;queue-update&quot; @onclick=&quot;Update&quot;&gt;Approve release&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;queue-read&quot; @onclick=&quot;Inspect&quot;&gt;Read selection&lt;/button&gt;
+        &lt;output id=&quot;queue-current&quot;&gt;@current&lt;/output&gt;
+        &lt;output id=&quot;queue-selection&quot;&gt;@selection&lt;/output&gt;
+        &lt;output id=&quot;queue-edit&quot;&gt;@edited&lt;/output&gt;
+        &lt;output id=&quot;queue-inspection&quot;&gt;@inspection&lt;/output&gt;
+    }
+&lt;/section&gt;
+&lt;DenseTableExample /&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwTableView? table;
+    private readonly NwTableModel model = new([&quot;Project&quot;, &quot;Status&quot;], [
+        new(&quot;release&quot;, [&quot;Release&quot;, &quot;Pending&quot;]), new(&quot;design&quot;, [&quot;Design review&quot;, &quot;Open&quot;]) ]);
+    private string current = &quot;&quot;, edited = &quot;&quot;, selection = &quot;&quot;, inspection = &quot;&quot;;
+    private void Current(NwTableCell cell) =&gt; current = cell.Text;
+    private void Edited(NwTableCell cell) =&gt; edited = $&quot;{cell.RowId} &#183; {cell.Text}&quot;;
+    private void Selected(NwTableCell[] cells) =&gt; selection = $&quot;{cells.Length} selected&quot;;
+    private async Task Select() =&gt; await table!.SetSelectionAsync(new NwTableIndex(&quot;release&quot;, 1));
+    private async Task Update() =&gt; await table!.SetCellTextAsync(&quot;release&quot;, 1, &quot;Approved&quot;);
+    private async Task Inspect()
+    {
+        var state = await table!.ReadTableStateAsync();
+        inspection = string.Join(&quot;, &quot;, state.Selection.Select(cell =&gt; $&quot;{cell.RowId} &#183; {cell.Row} &#183; {cell.Text}&quot;));
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Editable</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Model</th><td><code>NwTableModel</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SelectionBehavior</th><td><code>NwTableSelectionBehavior?</code></td></tr><tr><th scope="row">SelectionMode</th><td><code>NwTableSelectionMode?</code></td></tr><tr><th scope="row">ShowGrid</th><td><code>bool?</code></td></tr><tr><th scope="row">SortingEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">WordWrap</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CellChanged</th><td><code>EventCallback&lt;NwTableCell&gt;</code></td></tr><tr><th scope="row">CurrentCellChanged</th><td><code>EventCallback&lt;NwTableCell&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">SelectionChanged</th><td><code>EventCallback&lt;NwTableCell[]&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadTableStateAsync</th><td><code>ValueTask&lt;NwTableViewState&gt; ReadTableStateAsync()</code></td></tr><tr><th scope="row">SetCellTextAsync</th><td><code>ValueTask SetCellTextAsync(string rowId, int column, string text)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSelectionAsync</th><td><code>ValueTask SetSelectionAsync(NwTableIndex[] cells)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

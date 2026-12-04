@@ -1,0 +1,43 @@
+<p>Choose hours and minutes. Use <code>NwTimeEdit</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/TimeEdit.webp" alt="Time field in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Time field</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Departure time&lt;/h3&gt;
+    &lt;label for=&quot;departure-clock&quot;&gt;Scheduled departure&lt;/label&gt;
+    &lt;NwTimeEdit @ref=&quot;clock&quot; Name=&quot;departure&quot; id=&quot;departure-clock&quot; @bind-Time=&quot;departure&quot; MinimumTime=&quot;earliest&quot; MaximumTime=&quot;latest&quot;
+                DisplayFormat=&quot;hh:mm:ss.zzz AP&quot; KeyboardTracking=&quot;false&quot; ReadOnly=&quot;locked&quot; OnSignal=&quot;Record&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;departure-value&quot;&gt;@Stamp(departure)&lt;/output&gt;
+        &lt;button id=&quot;departure-second&quot; @onclick=&quot;NextSecond&quot;&gt;Add one second&lt;/button&gt;
+        &lt;button id=&quot;departure-limit&quot; @onclick=&quot;Limit&quot;&gt;Limit to noon&lt;/button&gt;
+        &lt;button id=&quot;departure-lock&quot; @onclick=&quot;ToggleLock&quot;&gt;@(locked?&quot;Unlock&quot;:&quot;Lock&quot;)&lt;/button&gt;
+        &lt;button id=&quot;departure-read&quot; @onclick=&quot;Read&quot;&gt;Read time&lt;/button&gt;
+        &lt;output id=&quot;departure-state&quot;&gt;@state&lt;/output&gt;
+        &lt;output id=&quot;departure-events&quot;&gt;@string.Join(&quot; &quot;,events)&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwTimeEdit? clock;
+    private TimeOnly departure=new(13,15,10,125), earliest=new(8,0), latest=new(18,0);
+    private bool locked;
+    private string state=&quot;&quot;;
+    private readonly List&lt;string&gt; events=[];
+    private static string Stamp(TimeOnly time) =&gt; time.ToString(&quot;HH:mm:ss.fff&quot;,System.Globalization.CultureInfo.InvariantCulture);
+    private async Task NextSecond()
+    {
+        await clock!.SetSelectedSectionAsync(NwDateSection.Second);
+        await clock.StepByAsync(1);
+    }
+    private void Limit() =&gt; latest=new(12,0);
+    private void ToggleLock() =&gt; locked=!locked;
+    private async Task Read()
+    {
+        var s=await clock!.ReadTimeStateAsync();
+        state=$&quot;{Stamp(s.Time)} &#183; {Stamp(s.Maximum)} &#183; {s.Sections?.Length} sections&quot;;
+    }
+    private void Record(NwSignal e)
+    {
+        if(e.Signal==&quot;dateTimeChanged&quot;)events.Clear();
+        if(e.Signal is &quot;dateTimeChanged&quot; or &quot;userTimeChanged&quot; or &quot;timeChanged&quot;)events.Add(e.Signal);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CurrentSectionIndex</th><td><code>int?</code></td></tr><tr><th scope="row">DisplayFormat</th><td><code>string</code></td></tr><tr><th scope="row">KeyboardTracking</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">MaximumTime</th><td><code>TimeOnly?</code></td></tr><tr><th scope="row">MinimumTime</th><td><code>TimeOnly?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">ReadOnly</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Time</th><td><code>TimeOnly?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">DateTimeChanged</th><td><code>EventCallback&lt;DateTime&gt;</code></td></tr><tr><th scope="row">EditingFinished</th><td><code>EventCallback</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">TimeChanged</th><td><code>EventCallback&lt;TimeOnly&gt;</code></td></tr><tr><th scope="row">UserTimeChanged</th><td><code>EventCallback&lt;TimeOnly&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ClearMaximumTimeAsync</th><td><code>ValueTask ClearMaximumTimeAsync()</code></td></tr><tr><th scope="row">ClearMinimumTimeAsync</th><td><code>ValueTask ClearMinimumTimeAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadTimeStateAsync</th><td><code>ValueTask&lt;NwTimeEditState&gt; ReadTimeStateAsync()</code></td></tr><tr><th scope="row">SetCurrentSectionIndexAsync</th><td><code>ValueTask SetCurrentSectionIndexAsync(int index)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetDisplayFormatAsync</th><td><code>ValueTask SetDisplayFormatAsync(string pattern)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetMaximumTimeAsync</th><td><code>ValueTask SetMaximumTimeAsync(TimeOnly time)</code></td></tr><tr><th scope="row">SetMinimumTimeAsync</th><td><code>ValueTask SetMinimumTimeAsync(TimeOnly time)</code></td></tr><tr><th scope="row">SetSelectedSectionAsync</th><td><code>ValueTask SetSelectedSectionAsync(NwDateSection section)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTimeAsync</th><td><code>ValueTask SetTimeAsync(TimeOnly time)</code></td></tr><tr><th scope="row">SetTimeRangeAsync</th><td><code>ValueTask SetTimeRangeAsync(TimeOnly minimum, TimeOnly maximum)</code></td></tr><tr><th scope="row">StepByAsync</th><td><code>ValueTask StepByAsync(int count)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

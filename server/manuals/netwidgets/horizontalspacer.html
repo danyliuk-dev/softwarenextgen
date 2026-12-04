@@ -1,0 +1,46 @@
+<p>Take up extra width and push items apart horizontally. Use <code>NwHorizontalSpacer</code> in a Razor component. Catalog group: Spacer.</p><figure><img src="/images/netwidgets/HorizontalSpacer.webp" alt="Horizontal Spacer in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Horizontal Spacer</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Toolbar spacing&lt;/h3&gt;
+    &lt;NwHBoxLayout @ref=&quot;panel&quot; Name=&quot;toolbar-spacing&quot; Children=&quot;items&quot; Options=&quot;size&quot; Spacing=&quot;8&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;toolbar-fix&quot; @onclick=&quot;ToggleFixed&quot;&gt;Toggle fixed gap&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;toolbar-rtl&quot; @onclick=&quot;ToggleDirection&quot;&gt;Toggle reading direction&lt;/button&gt;
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;toolbar-width&quot; @onclick=&quot;Resize&quot;&gt;Toggle panel width&lt;/button&gt;
+    }
+    &lt;NwHorizontalSpacer @ref=&quot;footer&quot; Name=&quot;toolbar-end-gap&quot; FixedWidth=&quot;12&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button class=&quot;RwPushButton&quot; id=&quot;toolbar-footer&quot; @onclick=&quot;ToggleFooter&quot;&gt;Toggle footer spacing&lt;/button&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwHBoxLayout? panel;
+    private NwHorizontalSpacer? footer;
+    private bool wide, rtl, compactFooter;
+    private readonly NwOptions size = new() { MinimumWidth=&quot;368&quot;, MaximumWidth=&quot;368&quot; };
+    private static NwOptions FixedPanel(string width) =&gt; new() { MinimumWidth=width, MaximumWidth=width };
+    private readonly NwNode[] items = [
+        new(NwKind.VBoxLayout,&quot;toolbar-header&quot;) { Options=FixedPanel(&quot;60&quot;), Children=[new(NwKind.Label,&quot;toolbar-title&quot;) { Text=&quot;Notes&quot; }] },
+        new(NwKind.HorizontalSpacer,&quot;toolbar-first-gap&quot;) { Stretch=1 },
+        new(NwKind.HorizontalSpacer,&quot;toolbar-second-gap&quot;) { Stretch=2 },
+        new(NwKind.VBoxLayout,&quot;toolbar-footer&quot;) { Options=FixedPanel(&quot;120&quot;), Children=[new(NwKind.LineEdit,&quot;toolbar-draft&quot;) { Value=&quot;Ready for review&quot; }] }];
+    private void ToggleFixed() =&gt; items[1] = items[1] with { FixedSpacerWidth = items[1].FixedSpacerWidth.HasValue ? null : 24 };
+    private async Task ToggleDirection()
+    {
+        rtl = !rtl;
+        await panel!.SetLayoutDirectionAsync(rtl ? &quot;rtl&quot; : &quot;ltr&quot;);
+    }
+    private async Task Resize()
+    {
+        wide = !wide;
+        var width = wide ? 428 : 368;
+        await panel!.SetSizeLimitsAsync(new(MinimumWidth:width,MaximumWidth:width));
+    }
+    private async Task ToggleFooter()
+    {
+        compactFooter = !compactFooter;
+        await footer!.SetFixedWidthAsync(compactFooter ? 0 : 12);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">FixedWidth</th><td><code>int?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetFixedWidthAsync</th><td><code>ValueTask SetFixedWidthAsync(int? width)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

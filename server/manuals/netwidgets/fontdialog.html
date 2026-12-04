@@ -1,0 +1,37 @@
+<p>Choose a typeface in a modal dialog. Use <code>NwFontDialog</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/FontDialog.webp" alt="Font dialog in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Font dialog</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Caption typography&quot;&gt;
+    &lt;h3&gt;Caption typography&lt;/h3&gt;
+    &lt;NwFontDialog Name=&quot;captionFont&quot; id=&quot;caption-font&quot; Text=&quot;Choose caption font&quot; Title=&quot;Caption font&quot;
+                  FontFamilies=&quot;families&quot; CurrentFont=&quot;initial&quot; CurrentFontChanged=&quot;Preview&quot; FontSelected=&quot;Select&quot;
+                  Rejected=&quot;Cancel&quot; Finished=&quot;Finish&quot; @ref=&quot;picker&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;font-open&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Open&quot;&gt;Edit caption&lt;/button&gt;
+            &lt;button id=&quot;font-inspect&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Inspect&quot;&gt;Read selection&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;font-preview&quot;&gt;@preview&lt;/output&gt;
+        &lt;output id=&quot;font-result&quot; aria-live=&quot;polite&quot;&gt;@result&lt;/output&gt;
+        &lt;output id=&quot;font-state&quot;&gt;@state&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwFontDialog? picker;
+    private readonly NwFontFamily[] families = [
+        new(&quot;serif&quot;,WritingSystems:[NwWritingSystem.Latin,NwWritingSystem.Greek]),
+        new(&quot;monospace&quot;,Monospaced:true,WritingSystems:[NwWritingSystem.Latin])];
+    private readonly NwFontSelection initial=new(&quot;serif&quot;,new(Pixels:16));
+    private string preview=&quot;&quot;, result=&quot;&quot;, state=&quot;&quot;;
+    private static string Describe(NwFontSelection f) =&gt; FormattableString.Invariant($&quot;{f.Family} &#183; {f.Size.Points ?? f.Size.Pixels} {(f.Size.Points.HasValue?&quot;pt&quot;:&quot;px&quot;)} &#183; {f.Weight}{(f.Italic?&quot; italic&quot;:&quot;&quot;)}&quot;);
+    private void Preview(NwFontSelection f) =&gt; preview=Describe(f);
+    private void Select(NwFontSelection f) =&gt; result=Describe(f);
+    private void Cancel() =&gt; result=&quot;Cancelled&quot;;
+    private void Finish(int code) =&gt; result+=$&quot; &#183; {code}&quot;;
+    private Task Open() =&gt; picker!.OpenAsync().AsTask();
+    private async Task Inspect()
+    {
+        var s=await picker!.ReadFontStateAsync();
+        state=$&quot;{Describe(s.CurrentFont)} / {(s.SelectedFont==null?&quot;none&quot;:Describe(s.SelectedFont))}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CurrentFont</th><td><code>NwFontSelection</code></td></tr><tr><th scope="row">FontFamilies</th><td><code>IReadOnlyList&lt;NwFontFamily&gt;</code></td></tr><tr><th scope="row">FontFilters</th><td><code>NwFontFilters?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">NoButtons</th><td><code>bool?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Title</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">WritingSystem</th><td><code>NwWritingSystem?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Accepted</th><td><code>EventCallback</code></td></tr><tr><th scope="row">CurrentFontChanged</th><td><code>EventCallback&lt;NwFontSelection&gt;</code></td></tr><tr><th scope="row">Finished</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">FontSelected</th><td><code>EventCallback&lt;NwFontSelection&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Rejected</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AcceptAsync</th><td><code>ValueTask AcceptAsync()</code></td></tr><tr><th scope="row">OpenAsync</th><td><code>ValueTask OpenAsync()</code></td></tr><tr><th scope="row">ReadFontStateAsync</th><td><code>ValueTask&lt;NwFontDialogState&gt; ReadFontStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">RejectAsync</th><td><code>ValueTask RejectAsync()</code></td></tr><tr><th scope="row">SetCurrentFontAsync</th><td><code>ValueTask SetCurrentFontAsync(NwFontSelection font)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

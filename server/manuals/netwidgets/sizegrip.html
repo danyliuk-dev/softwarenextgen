@@ -1,0 +1,26 @@
+<p>Resize the containing window by dragging its corner. Use <code>NwSizeGrip</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/SizeGrip.webp" alt="Size grip in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Size grip</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Resize example&quot;&gt;
+    &lt;div class=&quot;resize-preview&quot; data-nw-resize-window id=&quot;grip-preview&quot; dir=&quot;@(rtl ? &quot;rtl&quot; : &quot;ltr&quot;)&quot;&gt;
+        &lt;strong&gt;Document preview&lt;/strong&gt;
+        &lt;div class=&quot;resize-corner&quot;&gt;
+            &lt;NwSizeGrip Name=&quot;previewGrip&quot; aria-label=&quot;Resize document preview&quot; @ref=&quot;grip&quot; /&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;grip-direction&quot; @onclick=&quot;() =&gt; rtl = !rtl&quot;&gt;Switch reading direction&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;grip-visible&quot; @onclick=&quot;ToggleVisible&quot;&gt;@(visible ? &quot;Hide grip&quot; : &quot;Show grip&quot;)&lt;/button&gt;
+        &lt;/div&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwSizeGrip? grip;
+    private bool rtl, visible = true;
+    private async Task ToggleVisible()
+    {
+        visible = !visible;
+        await grip!.SetVisibleAsync(visible);
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

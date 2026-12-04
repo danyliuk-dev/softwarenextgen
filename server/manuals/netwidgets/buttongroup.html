@@ -1,0 +1,35 @@
+<p>Keep related radio buttons in one exclusive group. Use <code>NwButtonGroup</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/ButtonGroup.webp" alt="Button group in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Button group</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Delivery settings&quot;&gt;
+    &lt;h3&gt;Delivery settings&lt;/h3&gt;
+    &lt;NwButtonGroup Name=&quot;delivery&quot; id=&quot;delivery-method-buttons&quot; aria-label=&quot;Delivery method&quot; Exclusive=&quot;exclusive&quot;
+                   Children=&quot;methods&quot; ButtonIds=&quot;ids&quot; ButtonClicked=&quot;Clicked&quot; ButtonToggled=&quot;Toggled&quot; @ref=&quot;group&quot; /&gt;
+    &lt;NwButtonGroup Name=&quot;notifications&quot; id=&quot;notification-group&quot; aria-label=&quot;Notifications&quot; Exclusive=&quot;false&quot; Children=&quot;notifications&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;group-mode&quot; @onclick=&quot;ChangeMode&quot;&gt;@(exclusive?&quot;Allow multiple delivery methods&quot;:&quot;Use one delivery method&quot;)&lt;/button&gt;
+            &lt;button id=&quot;group-pick&quot; @onclick=&quot;Pick&quot;&gt;Select courier&lt;/button&gt;
+            &lt;button id=&quot;group-read&quot; @onclick=&quot;Read&quot;&gt;Read delivery methods&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;group-click&quot;&gt;@clicked&lt;/output&gt; &lt;output id=&quot;group-toggle&quot;&gt;@toggled&lt;/output&gt; &lt;output id=&quot;group-state&quot;&gt;@snapshot&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwButtonGroup? group;
+    private bool exclusive=true;
+    private string clicked=&quot;&quot;,toggled=&quot;&quot;,snapshot=&quot;&quot;;
+    private readonly Dictionary&lt;string,int&gt; ids=new() { [&quot;pickup&quot;]=10,[&quot;courier&quot;]=20 };
+    private readonly NwNode[] methods=[new(NwKind.RadioButton,&quot;pickup&quot;){ Text=&quot;Pickup&quot;,Value=&quot;true&quot; },
+        new(NwKind.RadioButton,&quot;courier&quot;){ Text=&quot;Courier&quot; },new(NwKind.RadioButton,&quot;postal&quot;){ Text=&quot;Postal service&quot; }];
+    private readonly NwNode[] notifications=[new(NwKind.CheckBox,&quot;emailNotice&quot;){ Text=&quot;Email updates&quot; },new(NwKind.CheckBox,&quot;smsNotice&quot;){ Text=&quot;Text updates&quot; }];
+    private void Clicked(NwGroupButton button)=&gt;clicked=$&quot;{button.Name} ({button.Id})&quot;;
+    private void Toggled(NwGroupButtonToggle change)=&gt;toggled=$&quot;{change.Button.Name} {(change.Checked?&quot;on&quot;:&quot;off&quot;)}&quot;;
+    private void ChangeMode()=&gt;exclusive=!exclusive;
+    private Task Pick()=&gt;group!.SetButtonCheckedAsync(20,true).AsTask();
+    private async Task Read()
+    {
+        var state=await group!.ReadButtonGroupStateAsync();
+        snapshot=$&quot;{(state.Exclusive?&quot;Single&quot;:&quot;Multiple&quot;)} &#183; {string.Join(&quot;, &quot;,state.Checked.Select(b=&gt;b.Id))}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">ButtonIds</th><td><code>IReadOnlyDictionary&lt;string, int&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Exclusive</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ButtonClicked</th><td><code>EventCallback&lt;NwGroupButton&gt;</code></td></tr><tr><th scope="row">ButtonToggled</th><td><code>EventCallback&lt;NwGroupButtonToggle&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadButtonGroupStateAsync</th><td><code>ValueTask&lt;NwButtonGroupState&gt; ReadButtonGroupStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">SetButtonCheckedAsync</th><td><code>ValueTask SetButtonCheckedAsync(int id, bool value)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

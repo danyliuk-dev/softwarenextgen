@@ -1,0 +1,36 @@
+<p>Adjust a rotary value with the pointer or arrow keys. Use <code>NwDial</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/Dial.webp" alt="Dial in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Dial</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Rotation angle&lt;/h3&gt;
+    &lt;NwDial Name=&quot;rotation-angle&quot; @ref=&quot;dial&quot; aria-label=&quot;Rotation angle&quot; @bind-Number=&quot;angle&quot; Maximum=&quot;360&quot;
+            SingleStep=&quot;5&quot; PageStep=&quot;30&quot; Wrapping=&quot;true&quot; NotchesVisible=&quot;true&quot; Tracking=&quot;false&quot;
+            SliderMoved=&quot;Preview&quot; SliderPressed=&quot;Begin&quot; SliderReleased=&quot;End&quot; /&gt;
+    &lt;output id=&quot;angle-value&quot;&gt;@(angle)&#176;&lt;/output&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;angle-preview&quot;&gt;@preview&lt;/output&gt;
+        &lt;output id=&quot;angle-drag&quot;&gt;@drag&lt;/output&gt;
+        &lt;button id=&quot;angle-turn&quot; @onclick=&quot;Turn&quot;&gt;Set to 365&#176;&lt;/button&gt;
+        &lt;button id=&quot;angle-wrap&quot; @onclick=&quot;ToggleWrapping&quot;&gt;Toggle wrapping&lt;/button&gt;
+        &lt;button id=&quot;angle-notches&quot; @onclick=&quot;ToggleNotches&quot;&gt;Toggle scale marks&lt;/button&gt;
+        &lt;button id=&quot;angle-read&quot; @onclick=&quot;Read&quot;&gt;Read dial&lt;/button&gt;
+        &lt;output id=&quot;angle-state&quot;&gt;@state&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwDial? dial;
+    private int angle=90,preview=90;
+    private bool wrapping=true,notches=true;
+    private string drag=&quot;&quot;,state=&quot;&quot;;
+    private void Preview(int value) =&gt; preview=value;
+    private void Begin() =&gt; drag=&quot;Dragging&quot;;
+    private void End() =&gt; drag=&quot;Released&quot;;
+    private async Task Turn() =&gt; await dial!.SetValueAsync(365);
+    private async Task ToggleWrapping() =&gt; await dial!.SetWrappingAsync(wrapping=!wrapping);
+    private async Task ToggleNotches() =&gt; await dial!.SetNotchesAsync(notches=!notches);
+    private async Task Read()
+    {
+        var s=await dial!.ReadDialStateAsync();
+        state=$&quot;{s.Value}&#176; &#183; {s.NotchSize}&#176; &#183; {(s.Wrapping?&quot;Continuous&quot;:&quot;Limited&quot;)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">InvertedAppearance</th><td><code>bool?</code></td></tr><tr><th scope="row">InvertedControls</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Maximum</th><td><code>int?</code></td></tr><tr><th scope="row">Minimum</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">NotchesVisible</th><td><code>bool?</code></td></tr><tr><th scope="row">NotchTarget</th><td><code>double?</code></td></tr><tr><th scope="row">Number</th><td><code>int?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Orientation</th><td><code>NwOrientation?</code></td></tr><tr><th scope="row">PageStep</th><td><code>int?</code></td></tr><tr><th scope="row">SingleStep</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Tracking</th><td><code>bool?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Wrapping</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ActionTriggered</th><td><code>EventCallback&lt;NwSliderAction&gt;</code></td></tr><tr><th scope="row">NumberChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">RangeChanged</th><td><code>EventCallback&lt;NwSliderRange&gt;</code></td></tr><tr><th scope="row">SliderMoved</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">SliderPressed</th><td><code>EventCallback</code></td></tr><tr><th scope="row">SliderReleased</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadDialStateAsync</th><td><code>ValueTask&lt;NwDialState&gt; ReadDialStateAsync()</code></td></tr><tr><th scope="row">ReadSliderStateAsync</th><td><code>ValueTask&lt;NwSliderState&gt; ReadSliderStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetNotchesAsync</th><td><code>ValueTask SetNotchesAsync(bool visible, double? target)</code></td></tr><tr><th scope="row">SetPositionAsync</th><td><code>ValueTask SetPositionAsync(int position)</code></td></tr><tr><th scope="row">SetRangeAsync</th><td><code>ValueTask SetRangeAsync(int min, int max)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetStepsAsync</th><td><code>ValueTask SetStepsAsync(int single, int page)</code></td></tr><tr><th scope="row">SetTrackingAsync</th><td><code>ValueTask SetTrackingAsync(bool tracking)</code></td></tr><tr><th scope="row">SetValueAsync</th><td><code>ValueTask SetValueAsync(int value)</code></td></tr><tr><th scope="row">SetWrappingAsync</th><td><code>ValueTask SetWrappingAsync(bool enabled)</code></td></tr><tr><th scope="row">TriggerActionAsync</th><td><code>ValueTask TriggerActionAsync(NwSliderAction action)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

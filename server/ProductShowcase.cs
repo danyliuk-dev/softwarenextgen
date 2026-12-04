@@ -3,6 +3,7 @@ static class ProductShowcase
     static readonly (string Slug, string Name, string Category, string Image, string Description, string Link)[] Items =
     [
         ("components", "Nextgen<wbr>Components", "UI components", "/images/home/grid.webp", "Build Blazor and Flutter interfaces with data grids, forms, charts and shared design tokens.", "Explore components"),
+        ("netwidgets", "NetWidgets", "Blazor widgets", "/images/netwidgets/shipment-schedule.png", "Compose forms, editable tables and workspaces with 69 typed Blazor components.", "Explore NetWidgets"),
         ("reports", "Nextgen<wbr>Report<wbr>Engine", "Reporting", "/images/home/report.webp", "Design templates in Studio, connect data and export paginated reports.", "Explore reporting"),
         ("remote", "Nextgen Remote", "Remote desktop", "/images/remote-overview.svg", "Connect to a desktop, request control and transfer files with the host’s permission.", "Explore remote desktop"),
         ("meet", "Nextgen Meet", "Video meetings", "/images/meet/meeting.webp", "Invite people by link, share a window or your screen, and grant control during a call.", "Explore meetings")

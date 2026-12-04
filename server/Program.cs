@@ -39,5 +39,5 @@ app.MapGet("/health",()=>Results.Json(new{status="ok",version=typeof(Program).As
 app.MapGet("/",(HttpContext c)=>Ui.Home(c));
 app.MapGet("/forbidden",(HttpContext c)=>Ui.Error(c,"Access denied","This page requires administrator access.","/products",403));
 app.MapGet("/privacy",(HttpContext c)=>Ui.Page(c,"Privacy","<div class='prose'><p>Software Next Generation stores your name, email address, organization when provided, password hash, administrator authenticator setup, account status, assigned licenses, device activation public keys and security activity to provide secure product access. Passwords are never stored in plain text.</p><p>Invitations are sent through our email provider. Essential cookies keep you signed in and protect forms. We do not use advertising trackers.</p><p>Contact your administrator to request account deletion or assistance. Downloaded software runs on your computer; consult each product manual for its data handling.</p></div>"));
-MeetUpdates.Map(app);Meet.Map(app);Licenses.Map(app);Auth.Map(app);RemoteUpdates.Map(app);Portal.Map(app);Admin.Map(app);Previews.Map(app);
+NetWidgetsSite.Map(app);MeetUpdates.Map(app);Meet.Map(app);Licenses.Map(app);Auth.Map(app);RemoteUpdates.Map(app);Portal.Map(app);Admin.Map(app);Previews.Map(app);
 app.Run();

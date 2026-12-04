@@ -1,0 +1,30 @@
+<p>Arrange standard and custom dialog buttons by role. Use <code>NwDialogButtonBox</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/DialogButtonBox.webp" alt="Dialog buttons in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Dialog buttons</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Review actions&lt;/h3&gt;
+    &lt;NwDialogButtonBox Name=&quot;review-buttons&quot; @ref=&quot;box&quot; StandardButtons=&quot;buttons&quot; CustomButtons=&quot;custom&quot;
+                       Orientation=&quot;orientation&quot; CenterButtons=&quot;true&quot; ButtonLayout=&quot;NwButtonLayout.Windows&quot;
+                       Clicked=&quot;Record&quot; Accepted=&quot;@(() =&gt; RecordRole(&quot;accepted&quot;))&quot; Rejected=&quot;@(() =&gt; RecordRole(&quot;rejected&quot;))&quot;
+                       HelpRequested=&quot;@(() =&gt; RecordRole(&quot;helpRequested&quot;))&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;review-button-event&quot;&gt;@last&lt;/output&gt;
+        &lt;button id=&quot;review-button-layout&quot; @onclick=&quot;ChangeLayout&quot;&gt;Switch orientation&lt;/button&gt;
+        &lt;button id=&quot;review-button-finish&quot; @onclick=&quot;Finish&quot;&gt;Replace review actions&lt;/button&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwDialogButtonBox? box;
+    private NwOrientation orientation = NwOrientation.Horizontal;
+    private readonly NwStandardButton[] buttons = [NwStandardButton.Ok,NwStandardButton.Cancel,NwStandardButton.Help];
+    private readonly NwCustomButton[] custom = [new(&quot;preview&quot;,NwButtonRole.Action,&quot;Preview&quot;)];
+    private string last = &quot;&quot;;
+    private void Record(NwDialogButtonClick click) =&gt; last = $&quot;{click.StandardButton?.ToString() ?? click.CustomId} &#183; {click.Role}&quot;;
+    private void RecordRole(string signal) =&gt; last += $&quot; &#183; {signal}&quot;;
+    private void ChangeLayout() =&gt; orientation = orientation == NwOrientation.Horizontal ? NwOrientation.Vertical : NwOrientation.Horizontal;
+    private async Task Finish()
+    {
+        await box!.SetStandardButtonsAsync(NwStandardButton.Close);
+        await box.SetCustomButtonsAsync();
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">ButtonLayout</th><td><code>NwButtonLayout?</code></td></tr><tr><th scope="row">CenterButtons</th><td><code>bool?</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">CustomButtons</th><td><code>IReadOnlyList&lt;NwCustomButton&gt;</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Orientation</th><td><code>NwOrientation?</code></td></tr><tr><th scope="row">StandardButtons</th><td><code>IReadOnlyList&lt;NwStandardButton&gt;</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Accepted</th><td><code>EventCallback</code></td></tr><tr><th scope="row">Clicked</th><td><code>EventCallback&lt;NwDialogButtonClick&gt;</code></td></tr><tr><th scope="row">HelpRequested</th><td><code>EventCallback</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Rejected</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetCustomButtonsAsync</th><td><code>ValueTask SetCustomButtonsAsync(NwCustomButton[] buttons)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetStandardButtonsAsync</th><td><code>ValueTask SetStandardButtonsAsync(NwStandardButton[] buttons)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

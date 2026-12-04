@@ -1,0 +1,39 @@
+<p>Show progress toward a maximum value. Use <code>NwProgressBar</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/ProgressBar.webp" alt="Progress bar in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Progress bar</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;line-edit-examples&quot; aria-label=&quot;Progress bar example&quot;&gt;
+    &lt;h3&gt;Import progress&lt;/h3&gt;
+    &lt;NwProgressBar @ref=&quot;bar&quot; id=&quot;import-progress&quot; Name=&quot;importProgress&quot; aria-label=&quot;Import progress&quot;
+                   Minimum=&quot;10&quot; Maximum=&quot;50&quot; @bind-Number=&quot;number&quot; Format=&quot;%v &#183; %p% of %m steps&quot;
+                   Orientation=&quot;@(vertical ? NwOrientation.Vertical : NwOrientation.Horizontal)&quot;
+                   TextDirection=&quot;NwProgressTextDirection.BottomToTop&quot; InvertedAppearance=&quot;@vertical&quot; Alignment=&quot;NwTextAlignment.Center&quot; TextVisible=&quot;@showText&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;advance-progress&quot; @onclick=&quot;Advance&quot;&gt;Advance&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;busy-progress&quot; @onclick=&quot;Busy&quot;&gt;Start waiting&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;reset-progress&quot; @onclick=&quot;Reset&quot;&gt;Reset import&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;vertical-progress&quot; type=&quot;checkbox&quot; @bind=&quot;vertical&quot; /&gt; Vertical&lt;/label&gt;
+            &lt;label&gt;&lt;input id=&quot;show-progress&quot; type=&quot;checkbox&quot; @bind=&quot;showText&quot; /&gt; Show text&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;progress-number&quot; aria-label=&quot;Last reported value&quot;&gt;@number&lt;/output&gt;
+    }
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwProgressBar? bar;
+    private int number = 20;
+    private bool vertical;
+    private bool showText = true;
+    private async Task Advance()
+    {
+        var state = await bar!.ReadProgressStateAsync();
+        if (state.Busy) await bar.SetRangeAsync(10, 50);
+        await bar.SetValueAsync(Math.Clamp(state.Value + 5, 10, 50));
+    }
+    private Task Busy() =&gt; bar!.SetRangeAsync(0, 0).AsTask();
+    private async Task Reset()
+    {
+        await bar!.SetRangeAsync(10, 50);
+        await bar.ResetAsync();
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Alignment</th><td><code>NwTextAlignment?</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Format</th><td><code>string</code></td></tr><tr><th scope="row">InvertedAppearance</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Maximum</th><td><code>int?</code></td></tr><tr><th scope="row">Minimum</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Number</th><td><code>int?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Orientation</th><td><code>NwOrientation?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">TextDirection</th><td><code>NwProgressTextDirection?</code></td></tr><tr><th scope="row">TextVisible</th><td><code>bool?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">NumberChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadProgressStateAsync</th><td><code>ValueTask&lt;NwProgressState&gt; ReadProgressStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ResetAsync</th><td><code>ValueTask ResetAsync()</code></td></tr><tr><th scope="row">ResetFormatAsync</th><td><code>ValueTask ResetFormatAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetFormatAsync</th><td><code>ValueTask SetFormatAsync(string format)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetMaximumAsync</th><td><code>ValueTask SetMaximumAsync(int value)</code></td></tr><tr><th scope="row">SetMinimumAsync</th><td><code>ValueTask SetMinimumAsync(int value)</code></td></tr><tr><th scope="row">SetRangeAsync</th><td><code>ValueTask SetRangeAsync(int minimum, int maximum)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetValueAsync</th><td><code>ValueTask SetValueAsync(int value)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

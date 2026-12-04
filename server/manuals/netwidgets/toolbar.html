@@ -1,0 +1,35 @@
+<p>Arrange child commands in a horizontal strip. Use <code>NwToolBar</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/ToolBar.webp" alt="Tool bar in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Tool bar</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Document commands&quot;&gt;
+    &lt;h3&gt;Document commands&lt;/h3&gt;
+    &lt;div style=&quot;width:@(compact?&quot;185px&quot;:&quot;560px&quot;);max-width:100%&quot;&gt;
+        &lt;NwToolBar Name=&quot;documentCommands&quot; id=&quot;document-commands&quot; aria-label=&quot;Document commands&quot; Children=&quot;commands&quot;
+                   Orientation=&quot;orientation&quot; OrientationChanged=&quot;Rotated&quot; ActionTriggered=&quot;Triggered&quot; @ref=&quot;bar&quot; /&gt;
+    &lt;/div&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;toolbar-width&quot; @onclick=&quot;Resize&quot;&gt;@(compact?&quot;Widen toolbar&quot;:&quot;Narrow toolbar&quot;)&lt;/button&gt;
+            &lt;button id=&quot;toolbar-axis&quot; @onclick=&quot;Rotate&quot;&gt;Rotate toolbar&lt;/button&gt;
+            &lt;button id=&quot;toolbar-read&quot; @onclick=&quot;Read&quot;&gt;Read toolbar&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;toolbar-action&quot;&gt;@action&lt;/output&gt; &lt;output id=&quot;toolbar-orientation&quot;&gt;@axis&lt;/output&gt; &lt;output id=&quot;toolbar-state&quot;&gt;@state&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwToolBar? bar;
+    private NwOrientation orientation=NwOrientation.Horizontal;
+    private bool compact=true;
+    private string action=&quot;&quot;,axis=&quot;&quot;,state=&quot;&quot;;
+    private readonly NwNode[] commands=[Command(&quot;create&quot;,&quot;New draft&quot;),Command(&quot;preview&quot;,&quot;Preview draft&quot;),Command(&quot;publish&quot;,&quot;Publish draft&quot;)];
+    private static NwNode Command(string name,string title)=&gt;new(NwKind.PushButton,name){ Text=title };
+    private void Resize()=&gt;compact=!compact;
+    private void Rotate()=&gt;orientation=orientation==NwOrientation.Horizontal?NwOrientation.Vertical:NwOrientation.Horizontal;
+    private void Rotated(NwOrientation value)=&gt;axis=value.ToString();
+    private void Triggered(string name)=&gt;action=name;
+    private async Task Read()
+    {
+        var value=await bar!.ReadToolBarStateAsync();
+        state=$&quot;{value.Orientation} &#183; {value.Actions.Length} commands &#183; {value.OverflowActions.Length} in More actions&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Orientation</th><td><code>NwOrientation?</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ActionTriggered</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">OrientationChanged</th><td><code>EventCallback&lt;NwOrientation&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadToolBarStateAsync</th><td><code>ValueTask&lt;NwToolBarState&gt; ReadToolBarStateAsync()</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

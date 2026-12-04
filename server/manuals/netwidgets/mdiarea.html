@@ -1,0 +1,34 @@
+<p>Arrange draggable child windows in a workspace. Use <code>NwMdiArea</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/MdiArea.webp" alt="MDI area in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>MDI area</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Draft workspace&quot;&gt;
+    &lt;h3&gt;Draft workspace&lt;/h3&gt;
+    &lt;NwMdiArea Name=&quot;draftWorkspace&quot; id=&quot;draft-workspace&quot; Children=&quot;drafts&quot; @ref=&quot;area&quot; SubWindowActivated=&quot;Activated&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button id=&quot;mdi-previous&quot; @onclick=&quot;Previous&quot;&gt;Previous draft&lt;/button&gt;
+            &lt;button id=&quot;mdi-next&quot; @onclick=&quot;Next&quot;&gt;Next draft&lt;/button&gt;
+            &lt;button id=&quot;mdi-tile&quot; @onclick=&quot;Tile&quot;&gt;Tile windows&lt;/button&gt;
+            &lt;button id=&quot;mdi-cascade&quot; @onclick=&quot;Cascade&quot;&gt;Cascade windows&lt;/button&gt;
+            &lt;button id=&quot;mdi-read&quot; @onclick=&quot;Read&quot;&gt;Read workspace&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;mdi-active&quot;&gt;@active&lt;/output&gt; &lt;output id=&quot;mdi-state&quot;&gt;@snapshot&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwMdiArea? area;
+    private string active=&quot;&quot;,snapshot=&quot;&quot;;
+    private readonly NwNode[] drafts=[Draft(&quot;outline&quot;,&quot;Outline&quot;),Draft(&quot;chapter&quot;,&quot;Chapter&quot;)];
+    private static NwNode Draft(string name,string title)=&gt;new(NwKind.LineEdit,name)
+        { Options=new NwOptions { [&quot;windowTitle&quot;]=title,[&quot;accessibleName&quot;]=title,[&quot;placeholderText&quot;]=title } };
+    private void Activated(string? name)=&gt;active=name??&quot;&quot;;
+    private Task Previous()=&gt;area!.ActivatePreviousSubWindowAsync().AsTask();
+    private Task Next()=&gt;area!.ActivateNextSubWindowAsync().AsTask();
+    private Task Tile()=&gt;area!.TileSubWindowsAsync().AsTask();
+    private Task Cascade()=&gt;area!.CascadeSubWindowsAsync().AsTask();
+    private async Task Read()
+    {
+        var state=await area!.ReadMdiStateAsync();
+        snapshot=$&quot;{state.Windows.Length} drafts &#183; {state.ActiveWindow}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">SubWindowActivated</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ActivateNextSubWindowAsync</th><td><code>ValueTask ActivateNextSubWindowAsync()</code></td></tr><tr><th scope="row">ActivatePreviousSubWindowAsync</th><td><code>ValueTask ActivatePreviousSubWindowAsync()</code></td></tr><tr><th scope="row">CascadeSubWindowsAsync</th><td><code>ValueTask CascadeSubWindowsAsync()</code></td></tr><tr><th scope="row">ReadMdiStateAsync</th><td><code>ValueTask&lt;NwMdiState&gt; ReadMdiStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">SetActiveSubWindowAsync</th><td><code>ValueTask SetActiveSubWindowAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">TileSubWindowsAsync</th><td><code>ValueTask TileSubWindowsAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

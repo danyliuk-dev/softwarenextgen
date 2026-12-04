@@ -1,0 +1,32 @@
+<p>Group child widgets in a plain panel. Use <code>NwWidget</code> in a Razor component. Catalog group: Container.</p><figure><img src="/images/netwidgets/Widget.webp" alt="Widget container in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Widget container</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section aria-label=&quot;Draft editor example&quot;&gt;
+    &lt;h3&gt;Draft editor&lt;/h3&gt;
+    &lt;NwWidget Name=&quot;draftPanel&quot; id=&quot;draft-panel&quot; role=&quot;group&quot; aria-label=&quot;Draft fields&quot; Children=&quot;fields&quot; @ref=&quot;panel&quot;
+              Visible=&quot;visible&quot; Enabled=&quot;enabled&quot; RetainSizeWhenHidden=&quot;reserve&quot; ContentsMargins=&quot;margins&quot; Spacing=&quot;6&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;panel-visible&quot; @onclick=&quot;() =&gt; visible=!visible&quot;&gt;@(visible?&quot;Hide fields&quot;:&quot;Show fields&quot;)&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;panel-enabled&quot; @onclick=&quot;() =&gt; enabled=!enabled&quot;&gt;@(enabled?&quot;Disable fields&quot;:&quot;Enable fields&quot;)&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;panel-reserve&quot; type=&quot;checkbox&quot; @bind=&quot;reserve&quot; /&gt; Keep space when hidden&lt;/label&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;panel-read&quot; @onclick=&quot;Inspect&quot;&gt;Read panel state&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;panel-state&quot;&gt;@state&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwWidget? panel;
+    private bool enabled=true,visible=true,reserve;
+    private string state=&quot;&quot;;
+    private readonly NwMargins margins=new(12,8,12,8);
+    private readonly NwNode[] fields=[
+        new(NwKind.LineEdit,&quot;draftTitle&quot;) { Value=&quot;Meeting notes&quot;,Attributes=new Dictionary&lt;string,object&gt;{{&quot;aria-label&quot;,&quot;Draft title&quot;}} },
+        new(NwKind.Widget,&quot;metadata&quot;) { Children=[
+            new(NwKind.LineEdit,&quot;documentId&quot;) { Value=&quot;Draft 1&quot;,Options=new NwOptions { [&quot;enabled&quot;]=&quot;false&quot;,[&quot;accessibleName&quot;]=&quot;Document ID&quot; } }] }];
+    private async Task Inspect()
+    {
+        var s=await panel!.ReadWidgetStateAsync();
+        state=$&quot;{(s.Visible?&quot;Visible&quot;:&quot;Hidden&quot;)} &#183; {(s.Enabled?&quot;Enabled&quot;:&quot;Disabled&quot;)} &#183; {(s.Height&gt;0?&quot;Has space&quot;:&quot;Collapsed&quot;)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ContentsMargins</th><td><code>NwMargins</code></td></tr><tr><th scope="row">Enabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">RetainSizeWhenHidden</th><td><code>bool?</code></td></tr><tr><th scope="row">Spacing</th><td><code>int?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr><tr><th scope="row">Visible</th><td><code>bool?</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadWidgetStateAsync</th><td><code>ValueTask&lt;NwWidgetState&gt; ReadWidgetStateAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetVisibleAsync</th><td><code>ValueTask SetVisibleAsync(bool visible, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

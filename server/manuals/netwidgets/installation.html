@@ -1,0 +1,8 @@
+<p>Sign in on the NetWidgets product page and download the installer ZIP for Windows x64, Apple Silicon macOS or Linux x64. Extract it into a folder you intend to keep. It contains the NetWidgets command-line installer. Run the following commands in that folder.</p>
+<h2>Windows</h2><pre><code>.\NetWidgets.exe install
+.\NetWidgets.exe run</code></pre>
+<h2>macOS and Linux</h2><pre><code>chmod u+x ./NetWidgets
+./NetWidgets install
+./NetWidgets run</code></pre>
+<p>The installer opens the product website. Sign in, select Generate installation code and paste the short-lived code into the installer. The package is checked against the release checksum before activation. No administrator privileges are needed. The gallery and runtime are included. To develop applications install the .NET 10 SDK.</p>
+<p>Open http://127.0.0.1:5189/ while the gallery runs. Choose Interactive Server, WebAssembly or Static SSR using the navigation bar. Stop the local server with Ctrl+C. The installer prints the active release directory containing <code>gallery</code>, <code>packages</code>, <code>samples</code> and <code>manual</code>.</p>

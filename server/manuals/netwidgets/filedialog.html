@@ -1,0 +1,76 @@
+<p>Choose a local file. Use <code>NwFileDialog</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/FileDialog.webp" alt="File picker in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>File picker</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+@using System.Security.Cryptography
+&lt;section aria-label=&quot;File dialog example&quot;&gt;
+    &lt;h3&gt;Project files&lt;/h3&gt;
+    @if (Interactive)
+    {
+        &lt;label&gt;Operation
+            &lt;select id=&quot;file-operation&quot; @bind=&quot;operation&quot; @bind:after=&quot;Reset&quot;&gt;
+                &lt;option&gt;Open files&lt;/option&gt;&lt;option&gt;Open one file&lt;/option&gt;&lt;option&gt;Choose folder&lt;/option&gt;&lt;option&gt;Save report&lt;/option&gt;
+            &lt;/select&gt;
+        &lt;/label&gt;
+    }
+    &lt;NwFileDialog Name=&quot;projectFiles&quot; id=&quot;project-files&quot; aria-label=&quot;Project files&quot; @ref=&quot;picker&quot;
+                  FileMode=&quot;Mode&quot; AcceptMode=&quot;@(operation == &quot;Save report&quot; ? NwFileAcceptMode.AcceptSave : NwFileAcceptMode.AcceptOpen)&quot;
+                  NameFilters=&quot;filters&quot; SelectedNameFilter=&quot;@TextFilter&quot; SuggestedName=&quot;report&quot; DefaultSuffix=&quot;txt&quot;
+                  FilesSelected=&quot;Selected&quot; FileSelected=&quot;Single&quot; FilterSelected=&quot;ChangedFilter&quot; Finished=&quot;Finish&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;file-inspect&quot; @onclick=&quot;Inspect&quot;&gt;Inspect selection&lt;/button&gt;
+            @if (operation.StartsWith(&quot;Open&quot;))
+            {
+                &lt;button class=&quot;RwPushButton&quot; id=&quot;file-read&quot; disabled=&quot;@(files.Length==0)&quot; @onclick=&quot;Read&quot;&gt;Checksum first file (up to 1 MiB)&lt;/button&gt;
+            }
+            @if (operation==&quot;Save report&quot;)
+            {
+                &lt;button class=&quot;RwPushButton&quot; id=&quot;file-write&quot; disabled=&quot;@(files.Length==0)&quot; @onclick=&quot;Write&quot;&gt;Write sample report&lt;/button&gt;
+            }
+        &lt;/div&gt;
+        &lt;output id=&quot;file-names&quot;&gt;@string.Join(&quot;, &quot;,files)&lt;/output&gt;
+        &lt;output id=&quot;file-single&quot;&gt;@single&lt;/output&gt;
+        &lt;output id=&quot;file-filter&quot;&gt;@filter&lt;/output&gt;
+        &lt;output id=&quot;file-status&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private const string TextFilter = &quot;Text documents (*.txt *.md)&quot;;
+    private readonly string[] filters = [TextFilter,&quot;Data files (*.csv)&quot;,&quot;All files (*)&quot;];
+    private NwFileDialog? picker;
+    private string operation = &quot;Open files&quot;, filter = TextFilter, status = &quot;&quot;, single = &quot;&quot;;
+    private string[] files = [];
+    private NwFileMode Mode =&gt; operation switch
+    {
+        &quot;Open files&quot; =&gt; NwFileMode.ExistingFiles, &quot;Choose folder&quot; =&gt; NwFileMode.Directory, _ =&gt; NwFileMode.ExistingFile
+    };
+    private void Reset() { files = []; single = status = &quot;&quot;; filter = Mode == NwFileMode.Directory ? &quot;&quot; : TextFilter; }
+    private void Selected(string[] names) { files = names; single = &quot;&quot;; }
+    private void Single(string name) =&gt; single = name;
+    private void ChangedFilter(string value) =&gt; filter = value;
+    private void Finish(int result) =&gt; status = result == 1 ? &quot;Accepted&quot; : &quot;Cancelled&quot;;
+    private async Task Inspect()
+    {
+        var state = await picker!.ReadFileStateAsync();
+        status = $&quot;{state.SelectedFiles.Length} selected &#183; {state.SelectedNameFilter ?? &quot;No filter&quot;}&quot;;
+    }
+    private async Task Read()
+    {
+        try
+        {
+            using var data = new MemoryStream();
+            await picker!.CopySelectedFileToAsync(0,data,1024*1024);
+            status = Convert.ToHexString(SHA256.HashData(data.ToArray()));
+        }
+        catch (IOException e) { status = e.Message; }
+    }
+    private async Task Write()
+    {
+        try
+        {
+            await picker!.WriteSelectedFileAsync(System.Text.Encoding.UTF8.GetBytes(&quot;Project report&quot; + (char)10));
+            status = &quot;Report written&quot;;
+        }
+        catch (Microsoft.JSInterop.JSException e) { status = e.Message; }
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AcceptMode</th><td><code>NwFileAcceptMode?</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">DefaultSuffix</th><td><code>string</code></td></tr><tr><th scope="row">FileMode</th><td><code>NwFileMode?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">NameFilters</th><td><code>IReadOnlyList&lt;string&gt;</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SelectedNameFilter</th><td><code>string</code></td></tr><tr><th scope="row">SuggestedName</th><td><code>string</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Accepted</th><td><code>EventCallback</code></td></tr><tr><th scope="row">FileSelected</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">FilesSelected</th><td><code>EventCallback&lt;string[]&gt;</code></td></tr><tr><th scope="row">FilterSelected</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">Finished</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Rejected</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CopySelectedFileToAsync</th><td><code>ValueTask CopySelectedFileToAsync(int index, Stream destination, Int64 maxBytes, CancellationToken cancellationToken)</code></td></tr><tr><th scope="row">ReadFileStateAsync</th><td><code>ValueTask&lt;NwFileDialogState&gt; ReadFileStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr><tr><th scope="row">WriteSelectedFileAsync</th><td><code>ValueTask WriteSelectedFileAsync(Byte[] contents)</code></td></tr></tbody></table>

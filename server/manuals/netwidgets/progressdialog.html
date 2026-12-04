@@ -1,0 +1,53 @@
+<p>Open a progress indicator with a cancel action. Use <code>NwProgressDialog</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/ProgressDialog.webp" alt="Progress dialog in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Progress dialog</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+@implements IDisposable
+&lt;section aria-label=&quot;Export progress example&quot;&gt;
+    &lt;h3&gt;Document export&lt;/h3&gt;
+    &lt;NwProgressDialog Name=&quot;exportProgress&quot; id=&quot;export-progress&quot; Text=&quot;View progress&quot; Title=&quot;Export documents&quot;
+                      LabelText=&quot;Preparing documents&quot; CancelButtonText=&quot;Stop export&quot; Minimum=&quot;0&quot; Maximum=&quot;4&quot;
+                      MinimumDuration=&quot;450&quot; AutoClose=&quot;autoClose&quot; AutoReset=&quot;autoReset&quot; Opened=&quot;Opened&quot; Canceled=&quot;Cancel&quot; @ref=&quot;progress&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;export-start&quot; @onclick=&quot;Start&quot; disabled=&quot;@running&quot;&gt;Start export&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;export-quick&quot; @onclick=&quot;Quick&quot; disabled=&quot;@running&quot;&gt;Export cached documents&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;export-read&quot; @onclick=&quot;Inspect&quot;&gt;Read progress&lt;/button&gt;
+            &lt;label&gt;&lt;input id=&quot;export-autoclose&quot; type=&quot;checkbox&quot; @bind=&quot;autoClose&quot; /&gt; Close on reset&lt;/label&gt;
+            &lt;label&gt;&lt;input id=&quot;export-autoreset&quot; type=&quot;checkbox&quot; @bind=&quot;autoReset&quot; /&gt; Reset on completion&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;export-status&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+        &lt;output id=&quot;export-state&quot;&gt;@snapshot&lt;/output&gt;
+        &lt;output id=&quot;export-open-count&quot; aria-label=&quot;Dialog openings&quot;&gt;@openings&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwProgressDialog? progress;
+    private bool running,autoClose=true,autoReset=true;
+    private int openings,run;
+    private string status=&quot;&quot;,snapshot=&quot;&quot;;
+    public void Dispose() =&gt; run++;
+    private void Opened() =&gt; openings++;
+    private void Cancel() { run++;running=false;status=&quot;Export canceled&quot;; }
+    private Task Start() =&gt; Export(350);
+    private Task Quick() =&gt; Export(0);
+    private async Task Export(int delay)
+    {
+        if (running) return;
+        running=true;
+        var current=++run;
+        status=&quot;Exporting&quot;;
+        await progress!.ResetAsync();
+        for (int value=0;value&lt;=4;value++)
+        {
+            if (value&gt;0 &amp;&amp; delay&gt;0) await Task.Delay(delay);
+            if (current!=run) return;
+            await progress.SetValueAsync(value);
+        }
+        running=false;status=&quot;Export complete&quot;;
+    }
+    private async Task Inspect()
+    {
+        var s=await progress!.ReadDialogStateAsync();
+        snapshot=$&quot;{s.Value} / {s.Maximum} &#183; {(s.Visible?&quot;open&quot;:&quot;closed&quot;)} &#183; {(s.WasCanceled?&quot;canceled&quot;:&quot;ready&quot;)}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Alignment</th><td><code>NwTextAlignment?</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">AutoClose</th><td><code>bool?</code></td></tr><tr><th scope="row">AutoReset</th><td><code>bool?</code></td></tr><tr><th scope="row">CancelButtonText</th><td><code>string</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">Format</th><td><code>string</code></td></tr><tr><th scope="row">InvertedAppearance</th><td><code>bool?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">LabelText</th><td><code>string</code></td></tr><tr><th scope="row">Maximum</th><td><code>int?</code></td></tr><tr><th scope="row">Minimum</th><td><code>int?</code></td></tr><tr><th scope="row">MinimumDuration</th><td><code>int?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Number</th><td><code>int?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">Orientation</th><td><code>NwOrientation?</code></td></tr><tr><th scope="row">ShowCancelButton</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">TextDirection</th><td><code>NwProgressTextDirection?</code></td></tr><tr><th scope="row">TextVisible</th><td><code>bool?</code></td></tr><tr><th scope="row">Title</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Canceled</th><td><code>EventCallback</code></td></tr><tr><th scope="row">NumberChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Opened</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CancelAsync</th><td><code>ValueTask CancelAsync()</code></td></tr><tr><th scope="row">OpenAsync</th><td><code>ValueTask OpenAsync()</code></td></tr><tr><th scope="row">ReadDialogStateAsync</th><td><code>ValueTask&lt;NwProgressDialogState&gt; ReadDialogStateAsync()</code></td></tr><tr><th scope="row">ReadProgressStateAsync</th><td><code>ValueTask&lt;NwProgressState&gt; ReadProgressStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ResetAsync</th><td><code>ValueTask ResetAsync()</code></td></tr><tr><th scope="row">ResetFormatAsync</th><td><code>ValueTask ResetFormatAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetFormatAsync</th><td><code>ValueTask SetFormatAsync(string format)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetMaximumAsync</th><td><code>ValueTask SetMaximumAsync(int value)</code></td></tr><tr><th scope="row">SetMinimumAsync</th><td><code>ValueTask SetMinimumAsync(int value)</code></td></tr><tr><th scope="row">SetRangeAsync</th><td><code>ValueTask SetRangeAsync(int minimum, int maximum)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetValueAsync</th><td><code>ValueTask SetValueAsync(int value)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

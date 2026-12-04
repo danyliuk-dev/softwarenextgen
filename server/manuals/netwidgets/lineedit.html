@@ -1,0 +1,77 @@
+<p>Enter a single line of text. Use <code>NwLineEdit</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/LineEdit.webp" alt="Text field in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Text field</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;line-edit-examples&quot; aria-label=&quot;Line edit examples&quot;&gt;
+    &lt;h3&gt;Project title&lt;/h3&gt;
+    &lt;label for=&quot;project-title&quot;&gt;Title&lt;/label&gt;
+    &lt;NwLineEdit @ref=&quot;editor&quot; Name=&quot;titleEdit&quot; id=&quot;project-title&quot; @bind-Value=&quot;title&quot;
+                ReadOnly=&quot;@locked&quot; PlaceholderText=&quot;Enter a project title&quot; ClearButtonEnabled=&quot;true&quot;
+                Actions=&quot;@actions&quot; ActionTriggered=&quot;OnAction&quot; Completions=&quot;@titles&quot; DragEnabled=&quot;true&quot;
+                TextChanged=&quot;Changed&quot; TextEdited=&quot;Edited&quot; SelectionChanged=&quot;Selection&quot; CursorPositionChanged=&quot;Cursor&quot;
+                ReturnPressed=&quot;Submitted&quot; EditingFinished=&quot;Finished&quot; InputRejected=&quot;Rejected&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;label&gt;&lt;input id=&quot;line-lock&quot; type=&quot;checkbox&quot; @bind=&quot;locked&quot; /&gt; Read only&lt;/label&gt;
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;Replace&quot;&gt;Set title&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;Select&quot;&gt;Select word&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;Insert&quot;&gt;Insert text&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;Undo&quot;&gt;Undo&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;Redo&quot;&gt;Redo&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; @onclick=&quot;Read&quot;&gt;Inspect&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;line-state&quot;&gt;@stateText&lt;/output&gt;
+    }
+    &lt;h3&gt;Project code&lt;/h3&gt;
+    &lt;label for=&quot;project-code&quot;&gt;Two letters and three digits&lt;/label&gt;
+    &lt;NwLineEdit id=&quot;project-code&quot; Name=&quot;codeEdit&quot; InputMask=&quot;&gt;AA-999;_&quot; Value=&quot;ab12&quot; InputRejected=&quot;Rejected&quot; /&gt;
+    &lt;label for=&quot;project-tag&quot;&gt;Release tag&lt;/label&gt;
+    &lt;NwLineEdit id=&quot;project-tag&quot; Name=&quot;tagEdit&quot; PlaceholderText=&quot;AB123&quot; Validator=&quot;NwLineValidator.Pattern&quot;
+                ValidationPattern=&quot;[A-Z]{2}[0-9]{3}&quot; InputRejected=&quot;Rejected&quot; ReturnPressed=&quot;Submitted&quot; EditingFinished=&quot;Finished&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;output id=&quot;line-signals&quot; aria-live=&quot;polite&quot;&gt;@string.Join(&quot; &#183; &quot;, signals)&lt;/output&gt;
+    }
+    &lt;h3&gt;Text placement&lt;/h3&gt;
+    &lt;label for=&quot;line-plain&quot;&gt;Left aligned&lt;/label&gt;
+    &lt;NwLineEdit id=&quot;line-plain&quot; Name=&quot;plainEdit&quot; Value=&quot;Project&quot; /&gt;
+    &lt;label for=&quot;line-center&quot;&gt;Centered with text margins&lt;/label&gt;
+    &lt;NwLineEdit id=&quot;line-center&quot; Name=&quot;centerEdit&quot; Value=&quot;Project&quot; Alignment=&quot;NwTextAlignment.Center&quot; TextMargins=&quot;@placementMargins&quot; /&gt;
+    &lt;label for=&quot;line-right&quot;&gt;Right aligned with text margins&lt;/label&gt;
+    &lt;NwLineEdit id=&quot;line-right&quot; Name=&quot;rightEdit&quot; Value=&quot;Project&quot; Alignment=&quot;NwTextAlignment.Right&quot; TextMargins=&quot;@placementMargins&quot; /&gt;
+    &lt;label for=&quot;line-readonly&quot;&gt;Read only&lt;/label&gt;
+    &lt;NwLineEdit id=&quot;line-readonly&quot; Name=&quot;readonlyEdit&quot; Value=&quot;Project&quot; ReadOnly=&quot;true&quot; /&gt;
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private static readonly NwTextMargins placementMargins = new(9,4,5,2);
+    private bool locked;
+    private string? title = &quot;Release notes&quot;;
+    private NwLineEdit? editor;
+    private string? stateText;
+    private readonly Queue&lt;string&gt; signals = new();
+    private static readonly string[] titles = [&quot;Release notes&quot;, &quot;Release schedule&quot;, &quot;Design review&quot;];
+    private static readonly NwLineAction[] actions = [new(&quot;inspect&quot;,&quot;Inspect title&quot;)];
+    private void Log(string value)
+    {
+        if (signals.Count == 15) signals.Dequeue();
+        signals.Enqueue(value);
+    }
+    private void Changed(string value) =&gt; Log(&quot;Changed &quot; + value);
+    private void Edited(string value) =&gt; Log(&quot;Edited &quot; + value);
+    private void Submitted(NwSignal e) =&gt; Log(&quot;Return &quot; + e.Sender);
+    private void Finished() =&gt; Log(&quot;Finished&quot;);
+    private void Rejected() =&gt; Log(&quot;Rejected&quot;);
+    private void Selection() =&gt; Log(&quot;Selection&quot;);
+    private void Cursor(NwCursorChange pos) =&gt; Log($&quot;Cursor {pos.OldPosition} → {pos.NewPosition}&quot;);
+    private async Task OnAction(string action) { Log(action); await Read(); }
+    private Task Replace() =&gt; editor!.SetTextAsync(&quot;Design review&quot;).AsTask();
+    private Task Select() =&gt; editor!.SetSelectionAsync(0,6).AsTask();
+    private Task Insert() =&gt; editor!.InsertAsync(&quot;Sprint&quot;).AsTask();
+    private Task Undo() =&gt; editor!.UndoAsync().AsTask();
+    private Task Redo() =&gt; editor!.RedoAsync().AsTask();
+    private async Task Read()
+    {
+        var state = await editor!.ReadEditStateAsync();
+        stateText = $&quot;{state.Text} | {state.SelectedText} | {state.CursorPosition} | Undo {state.UndoAvailable} | Redo {state.RedoAvailable}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Actions</th><td><code>IReadOnlyList&lt;NwLineAction&gt;</code></td></tr><tr><th scope="row">Alignment</th><td><code>NwTextAlignment?</code></td></tr><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">ClearButtonEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">Completions</th><td><code>IReadOnlyList&lt;string&gt;</code></td></tr><tr><th scope="row">CursorMoveStyle</th><td><code>NwCursorMoveStyle?</code></td></tr><tr><th scope="row">CursorPosition</th><td><code>int?</code></td></tr><tr><th scope="row">DragEnabled</th><td><code>bool?</code></td></tr><tr><th scope="row">EchoMode</th><td><code>NwEchoMode?</code></td></tr><tr><th scope="row">Frame</th><td><code>bool?</code></td></tr><tr><th scope="row">InputMask</th><td><code>string</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">MaxLength</th><td><code>int?</code></td></tr><tr><th scope="row">Modified</th><td><code>bool?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">PlaceholderText</th><td><code>string</code></td></tr><tr><th scope="row">ReadOnly</th><td><code>bool?</code></td></tr><tr><th scope="row">ScientificNotation</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">TextMargins</th><td><code>NwTextMargins</code></td></tr><tr><th scope="row">ValidationPattern</th><td><code>string</code></td></tr><tr><th scope="row">Validator</th><td><code>NwLineValidator?</code></td></tr><tr><th scope="row">ValidatorDecimals</th><td><code>int?</code></td></tr><tr><th scope="row">ValidatorMax</th><td><code>double?</code></td></tr><tr><th scope="row">ValidatorMin</th><td><code>double?</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">ActionTriggered</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">CursorPositionChanged</th><td><code>EventCallback&lt;NwCursorChange&gt;</code></td></tr><tr><th scope="row">EditingFinished</th><td><code>EventCallback</code></td></tr><tr><th scope="row">InputRejected</th><td><code>EventCallback</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ReturnPressed</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">SelectionChanged</th><td><code>EventCallback</code></td></tr><tr><th scope="row">TextChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">TextEdited</th><td><code>EventCallback&lt;string&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">AddActionAsync</th><td><code>ValueTask AddActionAsync(NwLineAction action)</code></td></tr><tr><th scope="row">BackspaceAsync</th><td><code>ValueTask BackspaceAsync()</code></td></tr><tr><th scope="row">ClearAsync</th><td><code>ValueTask ClearAsync()</code></td></tr><tr><th scope="row">CopyAsync</th><td><code>ValueTask CopyAsync()</code></td></tr><tr><th scope="row">CursorBackwardAsync</th><td><code>ValueTask CursorBackwardAsync(bool mark, int steps)</code></td></tr><tr><th scope="row">CursorForwardAsync</th><td><code>ValueTask CursorForwardAsync(bool mark, int steps)</code></td></tr><tr><th scope="row">CursorPositionAtAsync</th><td><code>ValueTask&lt;int&gt; CursorPositionAtAsync(double x)</code></td></tr><tr><th scope="row">CursorWordBackwardAsync</th><td><code>ValueTask CursorWordBackwardAsync(bool mark)</code></td></tr><tr><th scope="row">CursorWordForwardAsync</th><td><code>ValueTask CursorWordForwardAsync(bool mark)</code></td></tr><tr><th scope="row">CutAsync</th><td><code>ValueTask CutAsync()</code></td></tr><tr><th scope="row">DeleteAsync</th><td><code>ValueTask DeleteAsync()</code></td></tr><tr><th scope="row">DeselectAsync</th><td><code>ValueTask DeselectAsync()</code></td></tr><tr><th scope="row">EndAsync</th><td><code>ValueTask EndAsync(bool mark)</code></td></tr><tr><th scope="row">HomeAsync</th><td><code>ValueTask HomeAsync(bool mark)</code></td></tr><tr><th scope="row">InsertAsync</th><td><code>ValueTask InsertAsync(string value)</code></td></tr><tr><th scope="row">MinimumSizeHintAsync</th><td><code>ValueTask&lt;NwLineEditSize&gt; MinimumSizeHintAsync()</code></td></tr><tr><th scope="row">PasteAsync</th><td><code>ValueTask PasteAsync()</code></td></tr><tr><th scope="row">ReadEditStateAsync</th><td><code>ValueTask&lt;NwLineEditState&gt; ReadEditStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">RedoAsync</th><td><code>ValueTask RedoAsync()</code></td></tr><tr><th scope="row">RemoveActionAsync</th><td><code>ValueTask RemoveActionAsync(string id)</code></td></tr><tr><th scope="row">SelectAllAsync</th><td><code>ValueTask SelectAllAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetCursorPositionAsync</th><td><code>ValueTask SetCursorPositionAsync(int position)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetModifiedAsync</th><td><code>ValueTask SetModifiedAsync(bool value)</code></td></tr><tr><th scope="row">SetSelectionAsync</th><td><code>ValueTask SetSelectionAsync(int start, int length)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetTextAsync</th><td><code>ValueTask SetTextAsync(string value)</code></td></tr><tr><th scope="row">ShowStandardContextMenuAsync</th><td><code>ValueTask ShowStandardContextMenuAsync()</code></td></tr><tr><th scope="row">SizeHintAsync</th><td><code>ValueTask&lt;NwLineEditSize&gt; SizeHintAsync()</code></td></tr><tr><th scope="row">UndoAsync</th><td><code>ValueTask UndoAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

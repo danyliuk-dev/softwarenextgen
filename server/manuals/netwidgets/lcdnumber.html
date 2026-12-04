@@ -1,0 +1,39 @@
+<p>Display a numeric reading. Use <code>NwLCDNumber</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/LCDNumber.webp" alt="LCD number in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>LCD number</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section class=&quot;line-edit-examples&quot; aria-label=&quot;LCD number example&quot;&gt;
+    &lt;h3&gt;Counter display&lt;/h3&gt;
+    &lt;NwLCDNumber @ref=&quot;lcd&quot; id=&quot;counter-lcd&quot; Name=&quot;counter&quot; aria-label=&quot;Counter reading&quot;
+                 Number=&quot;42&quot; DigitCount=&quot;5&quot; Mode=&quot;mode&quot; SegmentStyle=&quot;style&quot; SmallDecimalPoint=&quot;true&quot; Overflow=&quot;OnOverflow&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;div class=&quot;line-edit-tools&quot;&gt;
+            &lt;label&gt;Number base
+                &lt;select id=&quot;lcd-base&quot; @bind=&quot;mode&quot;&gt;
+                    @foreach (var item in Enum.GetValues&lt;NwLcdMode&gt;()) { &lt;option value=&quot;@item&quot;&gt;@item&lt;/option&gt; }
+                &lt;/select&gt;
+            &lt;/label&gt;
+            &lt;label&gt;Segments
+                &lt;select id=&quot;lcd-style&quot; @bind=&quot;style&quot;&gt;
+                    @foreach (var item in Enum.GetValues&lt;NwLcdSegmentStyle&gt;()) { &lt;option value=&quot;@item&quot;&gt;@item&lt;/option&gt; }
+                &lt;/select&gt;
+            &lt;/label&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;lcd-count&quot; @onclick=&quot;Count&quot;&gt;Show 42&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;lcd-clock&quot; @onclick=&quot;Clock&quot;&gt;Show 12:34&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;lcd-test&quot; @onclick=&quot;TestCapacity&quot;&gt;Check 123456&lt;/button&gt;
+            &lt;button class=&quot;RwPushButton&quot; id=&quot;lcd-large&quot; @onclick=&quot;Large&quot;&gt;Display 123456&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;output id=&quot;lcd-status&quot; aria-live=&quot;polite&quot;&gt;@status&lt;/output&gt;
+    }
+&lt;/section&gt;
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private NwLCDNumber? lcd;
+    private NwLcdMode mode = NwLcdMode.Dec;
+    private NwLcdSegmentStyle style = NwLcdSegmentStyle.Filled;
+    private string status = &quot;&quot;;
+    private Task Count() =&gt; lcd!.DisplayAsync(42).AsTask();
+    private Task Clock() =&gt; lcd!.DisplayAsync(&quot;12:34&quot;).AsTask();
+    private Task Large() =&gt; lcd!.DisplayAsync(123456).AsTask();
+    private async Task TestCapacity() =&gt; status = await lcd!.CheckOverflowAsync(123456) ? &quot;Exceeds display capacity&quot; : &quot;Fits&quot;;
+    private async Task OnOverflow() =&gt; status = $&quot;Overflow &#183; still showing {(await lcd!.ReadLcdStateAsync()).Reading}&quot;;
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">DigitCount</th><td><code>int?</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Mode</th><td><code>NwLcdMode?</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Number</th><td><code>double?</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">SegmentStyle</th><td><code>NwLcdSegmentStyle?</code></td></tr><tr><th scope="row">SmallDecimalPoint</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">Overflow</th><td><code>EventCallback</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CheckOverflowAsync</th><td><code>ValueTask&lt;bool&gt; CheckOverflowAsync(int value)</code></td></tr><tr><th scope="row">CheckOverflowAsync</th><td><code>ValueTask&lt;bool&gt; CheckOverflowAsync(double value)</code></td></tr><tr><th scope="row">DisplayAsync</th><td><code>ValueTask DisplayAsync(int value)</code></td></tr><tr><th scope="row">DisplayAsync</th><td><code>ValueTask DisplayAsync(double value)</code></td></tr><tr><th scope="row">DisplayAsync</th><td><code>ValueTask DisplayAsync(string text)</code></td></tr><tr><th scope="row">ReadLcdStateAsync</th><td><code>ValueTask&lt;NwLcdState&gt; ReadLcdStateAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>

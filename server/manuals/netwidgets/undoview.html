@@ -1,0 +1,46 @@
+<p>Jump to an earlier form edit or redo a later one. Use <code>NwUndoView</code> in a Razor component. Catalog group: Widget.</p><figure><img src="/images/netwidgets/UndoView.webp" alt="Undo view in the NetWidgets gallery"></figure><h2>Try the example</h2><p>In the installed gallery, select <strong>Undo view</strong>. The example below is the Razor component used by the gallery. Set its <code>Interactive</code> parameter to true to show controls that exercise its callbacks and commands where available. Static rendering displays the initial model.</p><pre><code>@using NetWidgets.Blazor
+&lt;section&gt;
+    &lt;h3&gt;Draft history&lt;/h3&gt;
+    &lt;NwUndoView @ref=&quot;history&quot; Name=&quot;draft-history&quot; Children=&quot;editors&quot; EmptyLabel=&quot;Original draft&quot;
+                ShowCleanIcon=&quot;showClean&quot; IndexChanged=&quot;Moved&quot; CleanChanged=&quot;Saved&quot; /&gt;
+    @if (Interactive)
+    {
+        &lt;button id=&quot;history-undo&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Undo&quot;&gt;Undo&lt;/button&gt;
+        &lt;button id=&quot;history-redo&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Redo&quot;&gt;Redo&lt;/button&gt;
+        &lt;button id=&quot;history-save&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Save&quot;&gt;Mark saved&lt;/button&gt;
+        &lt;button id=&quot;history-icon&quot; class=&quot;RwPushButton&quot; @onclick=&quot;ToggleIcon&quot;&gt;Toggle saved marker&lt;/button&gt;
+        &lt;button id=&quot;history-group&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Group&quot;&gt;@(grouping ? &quot;Finish grouped edit&quot; : &quot;Group edits&quot;)&lt;/button&gt;
+        &lt;button id=&quot;history-clear&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Clear&quot;&gt;Clear history&lt;/button&gt;
+        &lt;button id=&quot;history-read&quot; class=&quot;RwPushButton&quot; @onclick=&quot;Inspect&quot;&gt;Read history&lt;/button&gt;
+        &lt;output id=&quot;history-position&quot;&gt;Step @index &#183; @(clean ? &quot;Saved&quot; : &quot;Modified&quot;)&lt;/output&gt;
+        &lt;output id=&quot;history-state&quot;&gt;@inspection&lt;/output&gt;
+    }
+&lt;/section&gt;
+@code {
+    [Parameter] public bool Interactive { get; set; }
+    private readonly NwNode[] editors = [
+        new(NwKind.LineEdit,&quot;Title&quot;) { Value=&quot;First draft&quot; },
+        new(NwKind.LineEdit,&quot;Owner&quot;) { Value=&quot;Review team&quot; }];
+    private NwUndoView? history;
+    private int index;
+    private bool clean = true, showClean = true, grouping;
+    private string inspection = &quot;&quot;;
+    private void Moved(int value) =&gt; index = value;
+    private void Saved(bool value) =&gt; clean = value;
+    private void ToggleIcon() =&gt; showClean = !showClean;
+    private async Task Undo() =&gt; await history!.UndoAsync();
+    private async Task Redo() =&gt; await history!.RedoAsync();
+    private async Task Save() =&gt; await history!.MarkCleanAsync();
+    private async Task Clear() { await history!.ClearAsync(); grouping = false; }
+    private async Task Group()
+    {
+        if (grouping) await history!.EndMacroAsync();
+        else await history!.BeginMacroAsync(&quot;Revise draft&quot;);
+        grouping = !grouping;
+    }
+    private async Task Inspect()
+    {
+        var s = await history!.ReadUndoStateAsync();
+        inspection = $&quot;{s.Index}/{s.Count} &#183; Saved step {s.CleanIndex}&quot;;
+    }
+}</code></pre><h2>Parameters</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">Attributes</th><td><code>Dictionary&lt;string, object&gt;</code></td></tr><tr><th scope="row">Children</th><td><code>IReadOnlyList&lt;NwNode&gt;</code></td></tr><tr><th scope="row">EmptyLabel</th><td><code>string</code></td></tr><tr><th scope="row">Kind</th><td><code>NwKind</code></td></tr><tr><th scope="row">Name</th><td><code>string</code></td></tr><tr><th scope="row">Options</th><td><code>IReadOnlyDictionary&lt;string, string&gt;</code></td></tr><tr><th scope="row">ShowCleanIcon</th><td><code>bool?</code></td></tr><tr><th scope="row">Table</th><td><code>object</code></td></tr><tr><th scope="row">Text</th><td><code>string</code></td></tr><tr><th scope="row">Value</th><td><code>string</code></td></tr></tbody></table><h2>Callbacks</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">CleanChanged</th><td><code>EventCallback&lt;bool&gt;</code></td></tr><tr><th scope="row">IndexChanged</th><td><code>EventCallback&lt;int&gt;</code></td></tr><tr><th scope="row">OnSignal</th><td><code>EventCallback&lt;NwSignal&gt;</code></td></tr><tr><th scope="row">ValueChanged</th><td><code>EventCallback&lt;string&gt;</code></td></tr></tbody></table><h2>Component methods</h2><table><thead><tr><th>Member</th><th>C# declaration</th></tr></thead><tbody><tr><th scope="row">BeginMacroAsync</th><td><code>ValueTask BeginMacroAsync(string text)</code></td></tr><tr><th scope="row">ClearAsync</th><td><code>ValueTask ClearAsync()</code></td></tr><tr><th scope="row">EndMacroAsync</th><td><code>ValueTask EndMacroAsync()</code></td></tr><tr><th scope="row">MarkCleanAsync</th><td><code>ValueTask MarkCleanAsync()</code></td></tr><tr><th scope="row">ReadStateAsync</th><td><code>ValueTask&lt;NwSignal&gt; ReadStateAsync(string name)</code></td></tr><tr><th scope="row">ReadUndoStateAsync</th><td><code>ValueTask&lt;NwUndoState&gt; ReadUndoStateAsync()</code></td></tr><tr><th scope="row">RedoAsync</th><td><code>ValueTask RedoAsync()</code></td></tr><tr><th scope="row">ResetCleanAsync</th><td><code>ValueTask ResetCleanAsync()</code></td></tr><tr><th scope="row">SetCursorAsync</th><td><code>ValueTask SetCursorAsync(NwCursor? cursor, string name)</code></td></tr><tr><th scope="row">SetEnabledAsync</th><td><code>ValueTask SetEnabledAsync(bool enabled, string name)</code></td></tr><tr><th scope="row">SetIndexAsync</th><td><code>ValueTask SetIndexAsync(int index)</code></td></tr><tr><th scope="row">SetLayoutDirectionAsync</th><td><code>ValueTask SetLayoutDirectionAsync(string direction, string name)</code></td></tr><tr><th scope="row">SetSizeLimitsAsync</th><td><code>ValueTask SetSizeLimitsAsync(NwSizeLimits limits, string name)</code></td></tr><tr><th scope="row">SetUndoLimitAsync</th><td><code>ValueTask SetUndoLimitAsync(int limit)</code></td></tr><tr><th scope="row">UndoAsync</th><td><code>ValueTask UndoAsync()</code></td></tr><tr><th scope="row">UpdateAsync</th><td><code>ValueTask UpdateAsync(object changes)</code></td></tr></tbody></table>
