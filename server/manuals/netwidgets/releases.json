@@ -1,44 +1,44 @@
 [
   {
     "platform": "linux-x64",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "installer": {
-      "filename": "NetWidgets-1.0.0-linux-x64-installer.zip",
-      "size": 32556210,
-      "sha256": "e1b3c5299223709c70c5392ec64d941b177d1909c4944fb6fd44cb7af22deaaf"
+      "filename": "NetWidgets-1.0.1-linux-x64-installer.zip",
+      "size": 32556202,
+      "sha256": "be93281dc9baa987123f441640a119efa577419655b4bc964e38cdc9b84014e7"
     },
     "payload": {
-      "filename": "NetWidgets-1.0.0-linux-x64-payload.zip",
-      "size": 107432198,
-      "sha256": "5a82adfae939af37d4ebae0b185803c6b6d1622d801411795da21c1d8343c4be"
+      "filename": "NetWidgets-1.0.1-linux-x64-payload.zip",
+      "size": 107440025,
+      "sha256": "fddc9f53e0b694f8f04f9fefb7386b32990fe5f03ec85444d51942385a9e3721"
     }
   },
   {
     "platform": "osx-arm64",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "installer": {
-      "filename": "NetWidgets-1.0.0-osx-arm64-installer.zip",
-      "size": 30774525,
-      "sha256": "011a61f486592d83ab37627067a115850bc9dd20bc68628f55f9faeaed831e78"
+      "filename": "NetWidgets-1.0.1-osx-arm64-installer.zip",
+      "size": 30774532,
+      "sha256": "d97e4d972cde97148bbf84ffcc5453efc14a48f023042a58e0b6342f5d308c67"
     },
     "payload": {
-      "filename": "NetWidgets-1.0.0-osx-arm64-payload.zip",
-      "size": 102122418,
-      "sha256": "f1ff92646ee4bd684aefa49d410aa6329b6d936483a0fef2759a74660917d365"
+      "filename": "NetWidgets-1.0.1-osx-arm64-payload.zip",
+      "size": 102130378,
+      "sha256": "c084529c845feb5557f9eedec31fd03e77a7c929e3bf848a0bcfc97af0a3a2be"
     }
   },
   {
     "platform": "win-x64",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "installer": {
-      "filename": "NetWidgets-1.0.0-win-x64-installer.zip",
-      "size": 32659918,
-      "sha256": "f86a042a22385697928b4389148ed904658a043206816c144c7afcc66fd04fcf"
+      "filename": "NetWidgets-1.0.1-win-x64-installer.zip",
+      "size": 32659875,
+      "sha256": "d9ea4742dff4d118ee0bda5bf21293ee48e65cca89ff32342b36fb40530df430"
     },
     "payload": {
-      "filename": "NetWidgets-1.0.0-win-x64-payload.zip",
-      "size": 107737745,
-      "sha256": "b7c735eee587077621441707690fec84c4253330ed1e901d9748db5b8502023a"
+      "filename": "NetWidgets-1.0.1-win-x64-payload.zip",
+      "size": 107745528,
+      "sha256": "1c715d41c3af988282c4d22048ac9d6b2935f77f3989a36546b2a8bf2cf8894f"
     }
   }
 ]

@@ -1,8 +1,8 @@
 <p>Create a .NET 10 Blazor Web App with Interactive Server enabled. Add the installed <code>packages</code> directory as a local NuGet source. Replace the example path with the directory printed by the installer. Keep nuget.org enabled for dependencies.</p>
 <pre><code>dotnet new blazor -o WidgetApp --interactivity Server
 cd WidgetApp
-dotnet nuget add source "/path/to/versions/1.0.0/packages" --name NetWidgetsLocal
-dotnet add package NetWidgets.Blazor --version 1.0.0</code></pre>
+dotnet nuget add source "/path/to/versions/1.0.1/packages" --name NetWidgetsLocal
+dotnet add package NetWidgets.Blazor --version 1.0.1</code></pre>
 <p>Add this stylesheet inside the head in <code>Components/App.razor</code>.</p>
 <pre><code>&lt;link rel="stylesheet" href="_content/NetWidgets.Blazor/netwidgets.css" /&gt;</code></pre>
 <p>Save this example as <code>Components/Pages/Quantity.razor</code>, run <code>dotnet run</code>, and open <code>/quantity</code> on the local address printed by ASP.NET Core.</p>
