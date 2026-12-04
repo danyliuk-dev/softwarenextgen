@@ -7,12 +7,12 @@ static class Previews
     }
     public static string Render(string product,string path,string title)
     {
-        if(product=="remote") return "";
         if(product=="components"){
             if(path=="manual/grouped-remote-ranges")return "<section id='live-example' class='preview-panel'><div class='preview-toolbar'><strong>Grouped remote ranges · 10,000 synthetic records</strong><a href='/preview/components/grouped-range' target='_blank' rel='noopener'>Open example ↗</a><button type='button' data-reload-preview>Reset</button></div><iframe class='component-frame' src='/preview/components/grouped-range' title='Grouped remote ranges interactive preview' loading='lazy'></iframe></section>";
             var name=path.Split('/').Last();if(!name.StartsWith("Ng")||!name.All(char.IsAsciiLetterOrDigit))name="NgDataGrid";
             return "<section id='live-example' class='preview-panel'><div class='preview-toolbar'><div><span class='live-dot'></span><strong>Live component preview</strong><span class='preview-subtitle'>Try the controls · demonstration data</span></div><a class='small-link' href='/preview/components/preview/"+name+"' target='_blank' rel='noopener'>Open preview ↗</a><button type='button' class='small secondary' data-reload-preview>Reset</button></div><iframe class='component-frame' src='/preview/components/preview/"+name+"' title='"+Ui.E(name)+" interactive preview' loading='lazy'></iframe></section>";
         }
+        if(product!="reports") return "";
         return "<section class='preview-panel topic-preview'><div class='preview-toolbar'><div><span class='live-dot'></span><strong>"+Ui.E(title)+" — example</strong><span class='preview-subtitle'>Explore this topic with included sample inputs and engine-generated results</span></div><a href='/report-examples/index.html?topic="+Uri.EscapeDataString(path)+"' target='_blank' rel='noopener'>Open example ↗</a></div><iframe class='report-topic-frame' src='/report-examples/index.html?topic="+Uri.EscapeDataString(path)+"' title='"+Ui.E(title)+" working example' loading='lazy'></iframe></section>";
     }
 
