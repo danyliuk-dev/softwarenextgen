@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.DataProtection;
 
 static class RiderUpdates
 {
-    const string Version="1.1.0";
+    const string Version="1.1.1";
     const string Name="NetWidgetsDesigner-"+Version+".zip";
     const string Route="/netwidgets/rider";
     const string ObjectKey="NetWidgets/Rider/"+Version+"/"+Name;
@@ -30,7 +30,8 @@ static class RiderUpdates
             return Ui.Page(c,"Rider update code","<p>Paste this code into the NetWidgets update dialog in Rider.</p><textarea readonly aria-label='Rider update code'>"+Ui.E(token)+"</textarea>",narrow:true);
         }).RequireAuthorization().RequireRateLimiting("auth");
         app.MapGet(Route+"/packages/{filename}",async(HttpContext c,string filename,Files files,Store db,IDataProtectionProvider keys)=>{
-            if(filename!=Name){c.Response.StatusCode=404;return;}
+            string? packageVersion=filename switch { Name=>Version, "NetWidgetsDesigner-1.1.0.zip"=>"1.1.0", _=>null };
+            if(packageVersion==null){c.Response.StatusCode=404;return;}
             var header=c.Request.Headers.Authorization.ToString();
             if(!header.StartsWith("Bearer ",StringComparison.Ordinal)||header.Length>4096){c.Response.StatusCode=401;return;}
             string[] claims;
@@ -39,8 +40,8 @@ static class RiderUpdates
             var rows=await db.Rows("SELECT email FROM users WHERE id=$1 AND generation=$2 AND enabled",user,generation);
             if(rows.Count!=1){c.Response.StatusCode=403;return;}
             c.Response.Headers.CacheControl="private, no-store";
-            await db.Audit((string)rows[0][0],"netwidgets-rider-update",Version);
-            await files.Download(c,ObjectKey,Name);
+            await db.Audit((string)rows[0][0],"netwidgets-rider-update",packageVersion);
+            await files.Download(c,$"NetWidgets/Rider/{packageVersion}/{filename}",filename);
         }).AllowAnonymous().RequireRateLimiting("license");
     }
 }
