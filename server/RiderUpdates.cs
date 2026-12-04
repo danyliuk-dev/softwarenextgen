@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.DataProtection;
 
 static class RiderUpdates
 {
-    const string Version="1.3.1";
+    const string Version="1.4.0";
     const string Name="NetWidgetsDesigner-"+Version+".zip";
     const string Route="/netwidgets/rider";
     const string ObjectKey="NetWidgets/Rider/"+Version+"/"+Name;
@@ -30,7 +30,7 @@ static class RiderUpdates
             return Ui.Page(c,"Rider update code","<p>Paste this code into the NetWidgets update dialog in Rider.</p><textarea readonly aria-label='Rider update code'>"+Ui.E(token)+"</textarea>",narrow:true);
         }).RequireAuthorization().RequireRateLimiting("auth");
         app.MapGet(Route+"/packages/{filename}",async(HttpContext c,string filename,Files files,Store db,IDataProtectionProvider keys)=>{
-            string? packageVersion=filename switch { Name=>Version, "NetWidgetsDesigner-1.3.0.zip"=>"1.3.0", "NetWidgetsDesigner-1.2.0.zip"=>"1.2.0", "NetWidgetsDesigner-1.1.3.zip"=>"1.1.3", "NetWidgetsDesigner-1.1.2.zip"=>"1.1.2", "NetWidgetsDesigner-1.1.1.zip"=>"1.1.1", "NetWidgetsDesigner-1.1.0.zip"=>"1.1.0", _=>null };
+            string? packageVersion=filename switch { Name=>Version, "NetWidgetsDesigner-1.3.1.zip"=>"1.3.1", "NetWidgetsDesigner-1.3.0.zip"=>"1.3.0", "NetWidgetsDesigner-1.2.0.zip"=>"1.2.0", "NetWidgetsDesigner-1.1.3.zip"=>"1.1.3", "NetWidgetsDesigner-1.1.2.zip"=>"1.1.2", "NetWidgetsDesigner-1.1.1.zip"=>"1.1.1", "NetWidgetsDesigner-1.1.0.zip"=>"1.1.0", _=>null };
             if(packageVersion==null){c.Response.StatusCode=404;return;}
             var header=c.Request.Headers.Authorization.ToString();
             if(!header.StartsWith("Bearer ",StringComparison.Ordinal)||header.Length>4096){c.Response.StatusCode=401;return;}
