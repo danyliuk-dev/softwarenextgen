@@ -3,10 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Nextgen Meet</title>
 <link rel="stylesheet" href="/meet/join.css">
-<script defer src="/meet/crypto.js"></script><script defer src="/meet/media.js"></script><script defer src="/meet/conference.js"></script><script defer src="/meet/emoji.js"></script><script defer src="/meet/chat.js"></script><script defer src="/meet/join.js"></script><script defer src="/meet/devices.js"></script><script defer src="/meet/transfers.js"></script><script defer src="/meet/collaboration.js"></script>
+<script defer src="/meet/crypto.js"></script><script defer src="/meet/media.js"></script><script defer src="/meet/conference.js"></script><script defer src="/meet/emoji.js"></script><script defer src="/meet/chat.js"></script><script defer src="/meet/join.js"></script><script defer src="/meet/devices.js"></script><script defer src="/meet/transfers.js"></script><script defer src="/meet/collaboration.js"></script><script defer src="/meet/directory.js"></script>
 </head><body><main>
 <header><b>Nextgen Meet</b><h1 id="title">Join the meeting</h1></header>
 <p id="status" role="status">Checking your invitation…</p>
+<button id="show-directory">Email and devices</button>
+<dialog id="directory-dialog"><h2>Email and devices</h2><section id="enroll-device">
+<label>Email address<input id="directory-email" type="email" maxlength="254" autocomplete="email"></label>
+<label>Device name<input id="directory-name" maxlength="80"></label><button id="directory-enroll">Email verification code</button>
+<div id="directory-verify-form" hidden><label>Email code<input id="directory-code" maxlength="8" inputmode="numeric" autocomplete="one-time-code"></label><button id="directory-verify">Verify device</button></div></section>
+<p id="directory-status" role="status"></p><div id="my-devices"></div><div id="device-inbox"></div><label id="presence-setting" hidden><input type="checkbox" id="presence-enabled">Show availability to hosts who invite me</label><button id="forget-device" hidden>Forget this device</button><form method="dialog"><button>Close</button></form></dialog>
 <section id="lobby" hidden>
 <form id="join"><label>Your name<input id="name" maxlength="60" required autocomplete="given-name"></label>
 <div class="actions"><button class="primary" id="connect">Join in browser</button><button type="button" id="manual-reconnect" hidden>Reconnect</button><button type="button" id="cancel-reconnect" hidden>Cancel reconnect</button><a id="open">Open desktop app</a></div></form>
@@ -20,7 +26,7 @@
 <button id="cards" class="icon" aria-label="Show participant cards" title="Show participant cards" aria-expanded="false" hidden></button>
 <div id="filmstrip" hidden></div>
 <div id="portraits" aria-label="Participant gallery"></div>
-<div id="presenters" hidden><label>Shared screen <select id="watch"></select></label><button id="switch-view">Show cameras</button><button id="control-mode" hidden>Control screen</button></div>
+<button id="skip-recovery" hidden>Continue without screen</button><div id="presenters" hidden><label>Shared screen <select id="watch"></select></label><button id="switch-view">Show cameras</button><button id="fullscreen">Full screen</button><button id="control-mode" hidden>Control screen</button></div>
 <div id="display" hidden><div id="surface"><img id="frame" hidden alt="Shared screen" draggable="false">
 <svg id="presenter-pointer" aria-hidden="true" hidden width="19" height="25" viewBox="0 0 19 25"><path d="M1 1v18l5-4 4 8 4-2-4-8h7z" fill="#19262d" stroke="white" stroke-width="1.7"/></svg></div></div><p id="sharing-note" hidden>You are sharing your screen</p>
 </section>
@@ -45,4 +51,4 @@
 <label>Camera<select id="device-camera"></select></label><button id="access-camera" hidden>Allow camera access</button>
 <p id="device-status" role="status"></p><form method="dialog"><button autofocus>Done</button></form>
 </dialog>
-</section></main></body></html>
+</section><dialog id="private-help"><h2 id="help-title">Private assistance</h2><button id="help-screen">Share screen privately</button><a id="help-agent">Open desktop helper for control and files</a><form method="dialog"><button>Decline</button></form></dialog><dialog id="remote-files"><h2>Remote files</h2><p id="remote-path"></p><button id="remote-home">Home</button><button id="remote-up">Parent folder</button><button id="remote-refresh">Refresh</button><button id="remote-upload">Upload here</button><div id="remote-entries"></div><form method="dialog"><button>Close</button></form></dialog></main></body></html>

@@ -2,6 +2,7 @@ static class Meet
 {
     public static void Map(WebApplication app)
     {
+        MeetDirectory.Map(app);
         app.MapPost("/api/meet/invitations", MeetInvitations.Send).RequireRateLimiting("meet-invitations");
         app.MapGet("/meet/join", (IWebHostEnvironment env) =>
             Results.File(Path.Combine(env.WebRootPath, "meet", "join.html"), "text/html; charset=utf-8"));

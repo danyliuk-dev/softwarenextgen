@@ -1,13 +1,15 @@
 "use strict";
 const el = id => document.getElementById(id);
-const invite = /^#(?:v2\.)?([a-f0-9]{64})\.([a-f0-9]{64})$/i.exec(location.hash);
+const invite = /^#(?:v2p?\.)?([a-f0-9]{64})\.([a-f0-9]{64})$/i.exec(location.hash);
 const statusText = message => { el(session?.visible ? "meeting-status" : "status").textContent = message; };
 let session;
 let retryTimer;
 let recoveryName;
+let recoverPresenter=null, recoverViewId=null;
 let guestSession;
 let retainedMedia;
-const migratable = location.hash.startsWith("#v2.");
+const emailOnly=location.hash.startsWith("#v2p.");
+const migratable = emailOnly || location.hash.startsWith("#v2.");
 const retryDelays = [1000, 2000, 4000, 8000, 15000, 15000, 15000, 15000, 15000, 15000];
 if (invite) {
     el("open").href = "nextgenmeet://join/" + location.hash;
@@ -37,6 +39,9 @@ function leave(message, keepChat = false, holdCapture = false) {
         return;
     }
     const previous = session;
+    el("remote-files").close();
+    el("private-help").close();
+    if (previous.privateTo != null) previous.media.stop("screen");
     previous.ready = false;
     releaseControl(previous);
     previous.files.close();
@@ -45,6 +50,7 @@ function leave(message, keepChat = false, holdCapture = false) {
     session = null;
     if (el("device-dialog").open) el("device-dialog").close();
     clearTimeout(previous.timeout);
+    clearTimeout(previous.frameDeadline);
     previous.socket.close();
     if (holdCapture) { previous.media.pauseCapture(true); retainedMedia = previous.media; }
     else previous.media.close();
@@ -59,7 +65,12 @@ function leave(message, keepChat = false, holdCapture = false) {
 }
 function send(s, message) {
     if (session !== s || !s.ready) return;
-    const media = ["screen","camera","audio"].includes(message.type);
+    if (s.privateTo != null && (message.type==="screen" || message.type==="sharing")) {
+        const stopping=message.type==="sharing" && !message.on;
+        message={...message,to:s.privateTo,type:message.type==="screen"?"privateScreen":"privateSharing"};
+        if(stopping) s.privateTo=null;
+    }
+    const media = ["privateScreen","screen","camera","audio"].includes(message.type);
     if (media && (s.pending > 4 || s.socket.bufferedAmount > 512000)) return;
     if (s.pending > 64 || s.socket.bufferedAmount > 4000000) return reconnect(s,"Connection too slow. Please rejoin.");
     if (s.engine) {
@@ -75,9 +86,13 @@ function send(s, message) {
     }).catch(() => { reconnect(s,"Connection lost. Please rejoin."); }).finally(() => s.pending--);
 }
 function watch(s) {
-    const peer = s.preferCameras || el("watch").value === "" ? -1 : Number(el("watch").value);
+    const expectedMissing = s.attempt && recoverPresenter!==null && !s.people?.some(p=>p.id===recoverPresenter && p.sharing);
+    const peer = expectedMissing || s.preferCameras || el("watch").value === "" ? -1 : Number(el("watch").value);
     if (peer === s.watching) return;
     releaseControl(s);
+    clearTimeout(s.frameDeadline);
+    s.frameReceipt = null;
+    if (peer >= 0) s.frameDeadline = setTimeout(() => reconnect(s,"Waiting for the shared screen timed out."),12000);
     s.watching = peer;
     s.pointer = null;
     el("presenter-pointer").setAttribute("hidden","");
@@ -85,7 +100,7 @@ function watch(s) {
     el("switch-view").textContent = peer < 0 ? "View screen" : "Show cameras";
     el("frame").hidden = true;
     el("frame").removeAttribute("src");
-    send(s, {type:"watchScreen",peer});
+    send(s, {type:"watchScreen",peer,ack:true});
 }
 function updatePanel(s) {
     const chat = s.tab === "chat";
@@ -178,7 +193,7 @@ function roster(s, event) {
         const name = document.createElement("strong");
         name.title = name.textContent = p.name;
         const role = document.createElement("small");
-        role.textContent = ((p.host || p.id === 0) ? "Host" : p.cohost ? "Co-host" : "Guest") + (p.id === event.me ? " · You" : "") + (p.sharing ? " · Sharing screen" : "");
+        role.textContent = ((p.host || p.id === 0) ? "Host" : p.cohost ? "Co-host" : "Guest") + (p.id === event.me ? " · You" : "") + (p.private ? " · Private assistance" : p.sharing ? " · Sharing screen" : "");
         identity.append(name,role);
         item.append(badge,identity);
         addPeerActions(s,p,item);
@@ -187,19 +202,28 @@ function roster(s, event) {
     for (const id of s.cameras.keys()) if (!participants.has(id)) s.cameras.delete(id);
     for (const id of s.media.playAt.keys()) if (!participants.has(id)) s.media.playAt.delete(id);
     const presenters = event.people.filter(p => p.id !== event.me && p.sharing);
+    if(s.attempt && recoverPresenter!==null && recoverViewId) {
+        const previous=presenters.find(p=>p.viewId===recoverViewId);
+        if(previous) s.lastPresenter=recoverPresenter=previous.id;
+    }
     const presenterIds = presenters.map(p => p.id);
     if (!presenters.length) s.preferCameras = false;
     el("watch").replaceChildren(...presenters.map(p => new Option(p.name,String(p.id))));
     if (presenterIds.includes(s.lastPresenter)) el("watch").value = String(s.lastPresenter);
-    s.lastPresenter = presenters.length ? Number(el("watch").value) : null;
+    s.lastPresenter = presenters.length ? Number(el("watch").value) : recoverPresenter;
     el("presenters").hidden = !presenters.length;
     watch(s);
+    el("skip-recovery").hidden=!(s.attempt && recoverPresenter!==null);
     syncCollaboration(s);
     layoutStage(s);
     if (!s.visible || event.restored) {
         s.visible = true;
         s.media.pauseCapture(false);
-        s.attempt = 0;
+        if (s.watching < 0 && recoverPresenter===null) s.attempt = 0;
+        if (s.attempt && recoverPresenter!==null && s.watching < 0) {
+            clearTimeout(s.frameDeadline);
+            s.frameDeadline=setTimeout(()=>reconnect(s,"Waiting for the shared screen timed out."),12000);
+        }
         el("cancel-reconnect").hidden = true;
         el("name").disabled = false;
         clearTimeout(s.timeout);
@@ -209,13 +233,24 @@ function roster(s, event) {
         updatePanel(s);
         send(s,{type:"collaboration",roles:true,clipboard:!!navigator.clipboard});
         if (s.media.devices.get("screen")?.active) send(s,{type:"sharing",on:true,window:true});
-        statusText("Connected");
+        statusText(s.watching >= 0 || (s.attempt && recoverPresenter!==null) ? "Waiting for the shared screen…" : "Connected");
     }
 }
 function receive(s, event) {
     switch (event.event) {
+    case "helpOffer":
+        if (s.media.devices.has("screen")) {statusText("Stop sharing before starting private assistance.");break;}
+        s.helpFrom=event.from;
+        el("help-title").textContent="Private assistance with "+s.names.get(event.from);
+        el("help-agent").href="nextgenmeet://join/"+location.hash+"~helper."+event.code;
+        el("private-help").showModal();break;
+    case "removed": leave("The host removed you from this meeting."); break;
+    case "muteMicrophone": s.media.stop("mic"); statusText("The host muted your microphone."); break;
     case "meetingClosed": leave("The meeting has ended."); break;
     case "hostChanged":
+        clearTimeout(s.frameDeadline); s.frameReceipt=null;
+        if(s.privateTo!=null) { s.media.stop("screen"); s.privateTo=null; }
+        el("private-help").close();
         s.media.pauseCapture(true);
         releaseControl(s); s.controlEnabled = false; s.controlTarget = null;
         s.files.interrupt(); el("file-picker").onchange = null; clearClipboardOffer(s);
@@ -246,10 +281,12 @@ function receive(s, event) {
         break;
     case "file": s.files.receive(event); break;
     case "clipboard": offerClipboard(s,event); break;
+    case "fileListing": fileListing(s,event);break;
     case "emailResult": statusText(event.ok ? "Invitation sent." : event.message || "Invitation failed."); break;
     case "audio": s.media.play(event.from,event.data); break;
     case "screen":
         if (s.watching === event.from) {
+            s.frameReceipt = {peer:event.from,seq:event.seq};
             el("frame").src = "data:image/jpeg;base64," + event.data;
             el("frame").hidden = false;
         }
@@ -261,6 +298,7 @@ function receive(s, event) {
 function reconnect(s, message) {
     if (session !== s) return;
     const canRetry = (s.visible || s.attempt > 0) && s.attempt < retryDelays.length;
+    if(s.watching>=0) {recoverPresenter=s.watching;recoverViewId=person(s,s.watching)?.viewId;}
     const exhausted = s.attempt === retryDelays.length;
     leave(exhausted ? "Unable to reconnect. Try again when the connection is available." : message, canRetry || exhausted, canRetry || exhausted);
     if (exhausted) {
@@ -301,12 +339,13 @@ function connect(name, attempt) {
         el("text").value = "";
     }
     recoveryName = undefined;
+    if (!attempt) {recoverPresenter=null;recoverViewId=null;}
     if (!attempt && retainedMedia) { retainedMedia.close(); retainedMedia=undefined; }
     const base="wss://connect.softwarenextgen.com";
     if (migratable && !attempt) guestSession = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,"0")).join("");
     const socket = new WebSocket(migratable ? base+"/meet/v2/"+invite[1]+"/guest?resume=1" : base+"/relay/join/"+invite[1]);
     socket.binaryType = "arraybuffer";
-    const s = {socket, name, attempt, tab:"participants", expanded:!matchMedia("(max-width:640px)").matches, unread:0, cameras:new Map(), pending:0, incoming:Promise.resolve(), outgoing:Promise.resolve(), queued:0};
+    const s = {socket, name, attempt, lastPresenter:recoverPresenter,tab:"participants", expanded:!matchMedia("(max-width:640px)").matches, unread:0, cameras:new Map(), pending:0, incoming:Promise.resolve(), outgoing:Promise.resolve(), queued:0};
     session = s;
     s.files = new MeetingTransfers(s);
     let media;
@@ -317,6 +356,7 @@ function connect(name, attempt) {
         send(current,message);
     }, message => { if (session?.media === media) statusText(message); });
     s.media=media; retainedMedia=undefined;
+    if (!attempt && emailOnly && !localStorage.getItem("meet-device-enrolled")) statusText("Invited guests must verify their device by email.");
     s.timeout = setTimeout(() => reconnect(s,"The host did not respond. Check the invitation and try again."), 25000);
     el("connect").disabled = true;
     if (!attempt) statusText("Connecting to the host…");
@@ -334,7 +374,15 @@ function connect(name, attempt) {
             if (session!==s) return;
             try {
                 const event = JSON.parse(data);
-                if (event.op === "resumeKey") socket.send(guestSession);
+                if (event.op === "emailTicket") {
+                    deviceRequest("ticket",{room:invite[1]}).then(({ticket})=>{
+                        if(session===s)socket.send(ticket);
+                    }).catch(error=>{
+                        if(session!==s)return;
+                        leave(error.message);
+                        if(!el("directory-dialog").open)el("directory-dialog").showModal();
+                    });
+                } else if (event.op === "resumeKey") socket.send(guestSession);
                 else conferenceActions(s,false,event);
             }
             catch { reconnect(s,"Meeting connection interrupted."); }
@@ -365,6 +413,7 @@ for (const kind of ["mic","camera","screen"]) {
 }
 function selectView(cameras) {
     if (!session) return;
+    if (cameras) {recoverPresenter=null;session.attempt=0;}
     session.preferCameras = cameras;
     session.lastPresenter = Number(el("watch").value);
     session.cards = false;
@@ -372,7 +421,33 @@ function selectView(cameras) {
     layoutStage(session);
     syncCollaboration(session);
 }
-el("watch").onchange = () => selectView(false);
+el("help-screen").onclick=async()=>{
+    const s=session; el("private-help").close();
+    if(!s || !person(s,s.helpFrom)?.host || s.media.devices.has("screen")) return;
+    s.privateTo=s.helpFrom;
+    await s.media.toggle("screen",el("screen"));
+    if(!s.media.devices.has("screen")) s.privateTo=null;
+};
+async function launchDesktop(event) {
+    if (!emailOnly) return;
+    event.preventDefault();
+    const target=event.currentTarget.href;
+    try {
+        const {code}=await deviceRequest("handoff",{room:invite[1]});
+        location.href=target+"~handoff."+code;
+    } catch(error) {
+        statusText(error.message);
+        if(!el("directory-dialog").open)el("directory-dialog").showModal();
+    }
+}
+el("open").onclick=launchDesktop;
+el("help-agent").onclick=event=>{el("private-help").close();launchDesktop(event);};
+el("fullscreen").onclick = async () => {
+    try { await el("display").requestFullscreen(); }
+    catch { statusText("Full screen is unavailable."); }
+};
+el("skip-recovery").onclick=()=>{selectView(true);clearTimeout(session.frameDeadline);el("skip-recovery").hidden=true;statusText("Connected");};
+el("watch").onchange = () => {recoverPresenter=null;selectView(false);};
 el("switch-view").onclick = () => { if (session) selectView(session.watching >= 0); };
 el("chat").onsubmit = event => {
     event.preventDefault();

@@ -86,14 +86,14 @@ class MeetingTransfers {
         this.wire(t,"cancel");
         this.finish(t,reason);
     }
-    offer(peer,file,chat=false) {
+    offer(peer,file,chat=false,directory) {
         if (!person(this.s,peer)?.files) return statusText("Recipient unavailable.");
         if (!safeFilename(file.name)) return statusText("Choose a file with a valid name.");
         if (!this.roomFor(file.size,file)) return statusText("Browser transfers support up to 64 MiB in total and 32 active transfers.");
         const id = crypto.randomUUID().replaceAll("-","");
         const t = this.create(id,peer,file.name,file.size,"Waiting",chat);
         t.file = file;
-        this.wire(t,"offer",{name:t.name,size:t.size,chat});
+        this.wire(t,"offer",{name:t.name,size:t.size,chat,directory});
     }
     async accept(t) {
         if (!this.active(t) || t.state !== "Offered") return;

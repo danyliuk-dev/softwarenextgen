@@ -19,6 +19,16 @@ sealed class Store(NpgsqlDataSource source)
         return rows;
     }
     public Task Initialize() => Exec("""
+        CREATE TABLE IF NOT EXISTS meet_enroll(email text PRIMARY KEY,id uuid UNIQUE NOT NULL,name text NOT NULL,code_hash text NOT NULL,expires timestamptz NOT NULL,tries integer NOT NULL);
+        CREATE TABLE IF NOT EXISTS meet_devices(id uuid PRIMARY KEY,email text NOT NULL,name text NOT NULL,token_hash text UNIQUE NOT NULL,seen timestamptz NOT NULL);
+        ALTER TABLE meet_devices ADD COLUMN IF NOT EXISTS share_presence boolean NOT NULL DEFAULT false;
+        CREATE INDEX IF NOT EXISTS meet_devices_email ON meet_devices(email);
+        CREATE TABLE IF NOT EXISTS meet_device_invites(id uuid PRIMARY KEY,email text NOT NULL,device uuid REFERENCES meet_devices(id) ON DELETE CASCADE,room text NOT NULL,link text NOT NULL,host_hash text NOT NULL,sender text NOT NULL,expires timestamptz NOT NULL);
+        CREATE INDEX IF NOT EXISTS meet_invite_recipient ON meet_device_invites(email,room,expires);
+        CREATE TABLE IF NOT EXISTS meet_admissions(token_hash text PRIMARY KEY,offer uuid NOT NULL REFERENCES meet_device_invites(id) ON DELETE CASCADE, device uuid NOT NULL REFERENCES meet_devices(id) ON DELETE CASCADE,expires timestamptz NOT NULL);
+        CREATE TABLE IF NOT EXISTS meet_handoffs(code_hash text PRIMARY KEY,offer uuid NOT NULL REFERENCES meet_device_invites(id) ON DELETE CASCADE,device uuid NOT NULL REFERENCES meet_devices(id) ON DELETE CASCADE,expires timestamptz NOT NULL);
+        CREATE TABLE IF NOT EXISTS meet_delegations(token_hash text PRIMARY KEY,offer uuid NOT NULL REFERENCES meet_device_invites(id) ON DELETE CASCADE,device uuid NOT NULL REFERENCES meet_devices(id) ON DELETE CASCADE);
+        CREATE TABLE IF NOT EXISTS meet_dismissed(offer uuid REFERENCES meet_device_invites(id) ON DELETE CASCADE,device uuid REFERENCES meet_devices(id) ON DELETE CASCADE,PRIMARY KEY(offer,device));
         CREATE TABLE IF NOT EXISTS users (
           id uuid PRIMARY KEY, email text NOT NULL UNIQUE, password_hash text NOT NULL DEFAULT '',
           role text NOT NULL CHECK(role IN ('admin','user')), enabled boolean NOT NULL DEFAULT true,

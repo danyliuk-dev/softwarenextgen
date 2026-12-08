@@ -28,13 +28,13 @@ app.Use(async(c,next)=>{
         c.Response.Headers["Content-Security-Policy"] = c.Response.Headers["Content-Security-Policy"].ToString().Replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'") + "; connect-src 'self' wss://connect.softwarenextgen.com";
     c.Response.Headers["Cache-Control"]="no-store";
     if(c.Request.IsHttps)c.Response.Headers["Strict-Transport-Security"]="max-age=31536000";
-    if(c.Request.Path.StartsWithSegments("/api/licenses") || c.Request.Path == "/api/meet/invitations") {
+    if(c.Request.Path.StartsWithSegments("/api/licenses") || c.Request.Path.StartsWithSegments("/api/meet/devices") || c.Request.Path == "/api/meet/invitations") {
         var limit=c.Features.Get<IHttpMaxRequestBodySizeFeature>();if(limit is {IsReadOnly:false})limit.MaxRequestBodySize=8192;
     }
     try{await next();}catch(BadHttpRequestException){c.Response.StatusCode=400;}catch(Exception ex){app.Logger.LogError("Request failed: {Type}",ex.GetType().Name);if(!c.Response.HasStarted){c.Response.StatusCode=500;await c.Response.WriteAsync("The request could not be completed. Please try again.");}}
 });
 app.UseStaticFiles();app.UseAuthentication();app.UseAuthorization();app.UseRateLimiter();
-app.Use(async(c,next)=>{if(HttpMethods.IsPost(c.Request.Method) && c.Request.Path != "/api/remote-updates/device" && c.Request.Path != "/api/licenses/device" && c.Request.Path != "/api/meet/invitations" && c.Request.Path != "/api/licenses/lease"){try{await c.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(c);}catch(AntiforgeryValidationException){c.Response.StatusCode=400;await c.Response.WriteAsync("The form expired. Reload the page and try again.");return;}}await next();});
+app.Use(async(c,next)=>{if(HttpMethods.IsPost(c.Request.Method) && c.Request.Path != "/api/remote-updates/device" && c.Request.Path != "/api/licenses/device" && !c.Request.Path.StartsWithSegments("/api/meet/devices") && c.Request.Path != "/api/meet/invitations" && c.Request.Path != "/api/licenses/lease"){try{await c.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(c);}catch(AntiforgeryValidationException){c.Response.StatusCode=400;await c.Response.WriteAsync("The form expired. Reload the page and try again.");return;}}await next();});
 app.MapGet("/health",()=>Results.Json(new{status="ok",version=typeof(Program).Assembly.GetName().Version?.ToString(3)??"unknown"}));
 app.MapGet("/",(HttpContext c)=>Ui.Home(c));
 app.MapGet("/forbidden",(HttpContext c)=>Ui.Error(c,"Access denied","This page requires administrator access.","/products",403));

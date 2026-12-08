@@ -47,6 +47,13 @@ function addPeerActions(s,p,item) {
     }
     if (person(s,s.me)?.host && p.supportsRoles) action(p.cohost ? "Remove co-host" : "Make co-host",
         () => send(s,{type:"setCoHost",to:p.id,on:!p.cohost}));
+    if (person(s,s.me)?.host && !p.sharing) action("Start private assistance",()=>send(s,{type:"offerHelp",to:p.id}));
+    if (cohost(s)) action("Mute microphone",() => send(s,{type:"mutePeer",to:p.id}));
+    if (person(s,s.me)?.host) action("Remove participant",() => {
+        if (confirm("Remove " + p.name + " from this meeting?")) send(s,{type:"removePeer",to:p.id});
+    });
+    if (p.support && p.controller === s.me) action("Read remote clipboard",() => send(s,{type:"clipboardRead",to:p.id}));
+    if (p.support && p.controller === s.me) action("Browse remote files",()=>openFiles(s,p.id));
     if (p.files) action("Send file",() => {
         chooseFile(s,[p.id]);
     });
@@ -68,7 +75,7 @@ function addPeerActions(s,p,item) {
     });
     if (menu.childElementCount > 1) item.append(menu);
 }
-function chooseFile(s,recipients,chat=false) {
+function chooseFile(s,recipients,chat=false,directory) {
     const picker = el("file-picker");
     const transfers = s.files;
     picker.value = "";
@@ -81,7 +88,7 @@ function chooseFile(s,recipients,chat=false) {
         if (!peers.length) return statusText("Recipients have left the meeting.");
         if (!transfers.roomFor(file.size,file,peers.length))
             return statusText("The file exceeds the meeting transfer limit.");
-        for (const peer of peers) transfers.offer(peer,file,chat);
+        for (const peer of peers) transfers.offer(peer,file,chat,directory);
     };
     picker.click();
 }
@@ -108,7 +115,37 @@ el("email-invite").onclick = () => {
 el("end-meeting").onclick = () => {
     if (session && cohost(session) && window.confirm("End this meeting for everyone?")) send(session,{type:"endForAll"});
 };
+function openFiles(s,peer) {
+    s.browsing=peer;
+    const dialog=el("remote-files");
+    if (!dialog.open) dialog.showModal();
+    listFiles(s,null);
+}
+function listFiles(s,path) {
+    el("remote-entries").replaceChildren();
+    el("remote-path").textContent="Loading…";
+    s.remoteFolder=null;
+    send(s,{type:"browseFiles",to:s.browsing,request:{action:"list",path}});
+}
+function fileListing(s,event) {
+    if(!el("remote-files").open || s.browsing!==event.from || person(s,event.from)?.controller!==s.me) return;
+    const folder=event.listing;
+    if(folder.error) {el("remote-path").textContent=folder.error;return;}
+    s.remoteFolder=folder;
+    el("remote-path").textContent=folder.path+(folder.truncated?" (partial listing)":"");
+    el("remote-entries").replaceChildren(...folder.entries.map(entry=>{
+        const btn=document.createElement("button");
+        btn.textContent=(entry.directory?"Open ":"Download ")+entry.name;
+        btn.onclick=()=>entry.directory?listFiles(s,entry.path):send(s,{type:"browseFiles",to:s.browsing,request:{action:"download",path:entry.path}});
+        return btn;
+    }));
+}
+el("remote-home").onclick=()=>listFiles(session,null);
+el("remote-up").onclick=()=>session.remoteFolder?.parent && listFiles(session,session.remoteFolder.parent);
+el("remote-refresh").onclick=()=>listFiles(session,session.remoteFolder?.path);
+el("remote-upload").onclick=()=>session.remoteFolder && chooseFile(session,[session.browsing],false,session.remoteFolder.path);
 function syncCollaboration(s) {
+    if(el("remote-files").open && person(s,s.browsing)?.controller!==s.me) el("remote-files").close();
     el("attach-chat").disabled = !s.people.some(p => p.id !== s.me && p.files);
     el("my-role").textContent = person(s,s.me)?.host ? "Host" : cohost(s) ? "Co-host" : "Guest";
     el("email-invite").disabled = !person(s,0);
@@ -143,7 +180,21 @@ el("frame").onload = () => {
     const frame = el("frame");
     if (!session || frame.hidden || !frame.naturalHeight) return;
     surface.style.setProperty("--aspect",frame.naturalWidth/frame.naturalHeight);
+    const receipt = session.frameReceipt;
+    if (receipt && receipt.peer === session.watching) {
+        clearTimeout(session.frameDeadline);
+        session.frameReceipt = null;recoverPresenter=null;el("skip-recovery").hidden=true;
+        statusText(session.attempt ? "Reconnected" : "Connected");
+        session.attempt = 0;
+        if (Number.isSafeInteger(receipt.seq)) send(session,{type:"screenAck",peer:receipt.peer,seq:receipt.seq});
+    }
     drawPointer(session);
+};
+el("frame").onerror=()=>{
+    const s=session, receipt=s?.frameReceipt;
+    if(receipt && receipt.peer===s.watching && Number.isSafeInteger(receipt.seq)) {
+        s.frameReceipt=null; send(s,{type:"screenAck",peer:receipt.peer,seq:receipt.seq});
+    }
 };
 function releaseControl(s) {
     if (s.inputPeer != null) send(s,{type:"input",to:s.inputPeer,input:{type:"release"}});

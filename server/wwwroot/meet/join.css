@@ -160,3 +160,9 @@ main:has(#meeting:not([hidden])) > :is(header,#status) { display:none }
 #meeting .chat-reactions button { min-width:26px; min-height:24px; padding:1px 4px }
 
 #meeting .chat-reactions button[hidden] { display:none }
+
+#display:fullscreen { display:grid; place-items:center; background:#101619; }
+#display:fullscreen #surface { width:min(100vw,calc(100vh * var(--aspect,1.6))); max-height:100vh; }
+#remote-entries { max-height:45vh; overflow:auto; display:grid; gap:.3rem; }
+#remote-entries button { text-align:left; overflow-wrap:anywhere; }
+#device-inbox a { margin-right:.5rem; }
