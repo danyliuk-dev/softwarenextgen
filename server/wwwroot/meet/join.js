@@ -5,6 +5,7 @@ const statusText = message => { el(session?.visible ? "meeting-status" : "status
 let session;
 let retryTimer;
 let recoveryName;
+let guestSession;
 let retainedMedia;
 const migratable = location.hash.startsWith("#v2.");
 const retryDelays = [1000, 2000, 4000, 8000, 15000, 15000, 15000, 15000, 15000, 15000];
@@ -302,7 +303,8 @@ function connect(name, attempt) {
     recoveryName = undefined;
     if (!attempt && retainedMedia) { retainedMedia.close(); retainedMedia=undefined; }
     const base="wss://connect.softwarenextgen.com";
-    const socket = new WebSocket(migratable ? base+"/meet/v2/"+invite[1]+"/guest" : base+"/relay/join/"+invite[1]);
+    if (migratable && !attempt) guestSession = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,"0")).join("");
+    const socket = new WebSocket(migratable ? base+"/meet/v2/"+invite[1]+"/guest?resume=1" : base+"/relay/join/"+invite[1]);
     socket.binaryType = "arraybuffer";
     const s = {socket, name, attempt, tab:"participants", expanded:!matchMedia("(max-width:640px)").matches, unread:0, cameras:new Map(), pending:0, incoming:Promise.resolve(), outgoing:Promise.resolve(), queued:0};
     session = s;
@@ -330,7 +332,11 @@ function connect(name, attempt) {
         };
         socket.onmessage = ({data}) => {
             if (session!==s) return;
-            try { conferenceActions(s,false,JSON.parse(data)); }
+            try {
+                const event = JSON.parse(data);
+                if (event.op === "resumeKey") socket.send(guestSession);
+                else conferenceActions(s,false,event);
+            }
             catch { reconnect(s,"Meeting connection interrupted."); }
         };
         return;
